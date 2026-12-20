@@ -693,11 +693,11 @@
       <div class="settlement-box hidden" id="r-settlement"></div>
     </div>
 
-    <!-- Phase 5：按需 AI 弱點分析（錯 3 題或以上顯示按鈕；錯 0–2 題顯示讚賞語，0 Token） -->
+    <!-- Phase 5：按需 AI 弱點分析（錯 1 題或以上顯示按鈕；全對顯示讚賞語，0 Token） -->
     <div class="ai-praise hidden" id="r-ai-praise"></div>
     <div class="card ai-card hidden" id="r-ai-card">
       <h2>🤖 AI 科學老師弱點分析</h2>
-      <p class="ai-sub" id="r-ai-sub">今次答錯 3 題或以上，可以叫 AI 老師用 150 字內幫你搵出最易混淆的概念同溫習貼士（不傳送圖片與姓名）。</p>
+      <p class="ai-sub" id="r-ai-sub">今次答錯 1 題或以上，可以叫 AI 老師用 150 字內幫你搵出最易混淆的概念同溫習貼士（不傳送圖片與姓名）。</p>
       <button type="button" class="ai-btn" id="btn-ai-analyze">🤖 叫 AI 幫我分析弱點</button>
       <p class="ai-status hidden" id="r-ai-status" role="status"></p>
       <div class="ai-output hidden" id="r-ai-output"></div>
@@ -799,8 +799,8 @@
 // ============================================================
 // v2.0 核心設定
 // ============================================================
-// 正式版每次抽取 30 題（有歷史紀錄時按 15 弱點 / 10 新題 / 5 溫故自動加權）
-var QUIZ_QUESTION_COUNT = 30;
+// 拔尖班正式版每次抽取 20 題（不放回新題優先＋真錯題消滅戰）
+var QUIZ_QUESTION_COUNT = 20;
 
 // 若有固定部署的 /exec 連結，可直接貼在這裡（或透過 ?sheet=... / 老師專區設定）
 var DEFAULT_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyJU6NDKh-H_qcaPm6YVUyGSg_P8ptLujfpF1lCJ2I_8Hs5KpjoYcm6no7ZalmVgYza/exec";
@@ -968,7 +968,7 @@ function updateQuestionCountLabels(){
   }
   var badge = $("test-mode-badge");
   if(badge){
-    if(QUIZ_QUESTION_COUNT !== 30){
+    if(QUIZ_QUESTION_COUNT !== 20){
       badge.textContent = "🧪 測試模式：" + QUIZ_QUESTION_COUNT + " 題";
       badge.classList.remove("hidden");
     } else {
@@ -1015,7 +1015,7 @@ function loadSavedSession(){
 function getSeenIds(studentKey){
   var map = {};
   try {
-    var raw = sessionStorage.getItem(SEEN_STORAGE_PREFIX + studentKey);
+    var raw = localStorage.getItem(SEEN_STORAGE_PREFIX + studentKey);
     if(raw){
       var arr = JSON.parse(raw);
       if(Array.isArray(arr)){
@@ -1031,7 +1031,16 @@ function recordSeenIds(studentKey, items){
   try {
     var map = getSeenIds(studentKey);
     items.forEach(function(it){ if(it && it.id) map[it.id] = true; });
-    sessionStorage.setItem(SEEN_STORAGE_PREFIX + studentKey, JSON.stringify(Object.keys(map)));
+    localStorage.setItem(SEEN_STORAGE_PREFIX + studentKey, JSON.stringify(Object.keys(map)));
+  } catch(e){}
+}
+
+function resetSeenIdsForPool(studentKey, pool){
+  if(!studentKey || !pool || !pool.length) return;
+  try {
+    var map = getSeenIds(studentKey);
+    pool.forEach(function(it){ if(it && it.id) delete map[it.id]; });
+    localStorage.setItem(SEEN_STORAGE_PREFIX + studentKey, JSON.stringify(Object.keys(map)));
   } catch(e){}
 }
 
@@ -1204,17 +1213,17 @@ function renderProgressCard(){
 
   if(!hist.total_attempts){
     banner.className = "weak-banner good";
-    banner.textContent = "🌱 你未有歷史紀錄，第一次練習會隨機抽 " + QUIZ_QUESTION_COUNT + " 題；完成後就會自動分析你的弱點單元！";
-    wtDesc.textContent = "未有紀錄時會從全題庫隨機抽 " + QUIZ_QUESTION_COUNT + " 題，有效達標一樣可獲雙倍獎勵！";
+    banner.textContent = "🌱 你未有歷史紀錄，第一次練習會隨機抽 " + QUIZ_QUESTION_COUNT + " 題；完成後就會自動啟動錯題消滅戰與新題牌堆！";
+    wtDesc.textContent = "未有紀錄時會優先從大樹／小苗題庫抽 " + QUIZ_QUESTION_COUNT + " 題，有效達標一樣可獲雙倍獎勵！";
   } else if(weakCodes.length > 0){
     var weakNames = weakCodes.map(function(c){ return getTopicName(c) + " (" + c + ")"; }).join("、");
     banner.className = "weak-banner";
-    banner.textContent = "🎯 目前最需加強：" + weakNames + "（系統會在下次抽題自動加入 50% 弱點題目！）";
-    wtDesc.textContent = "重點特訓「" + weakCodes.map(getTopicName).join("、") + "」（50% 弱點 / 33% 新題 / 17% 溫故，共 " + QUIZ_QUESTION_COUNT + " 題）";
+    banner.textContent = "🎯 目前最需加強：" + weakNames + "（點選「個人弱點特訓」集中消滅真錯題＋補高階新題！）";
+    wtDesc.textContent = "優先重做所有真實錯題，其餘名額依「大樹 → 小苗 → 萌芽」補未做新題（共 " + QUIZ_QUESTION_COUNT + " 題）";
   } else {
     banner.className = "weak-banner good";
-    banner.textContent = "🌟 太叻喇！暫時未有明顯弱點單元，繼續挑戰保持手感！";
-    wtDesc.textContent = "從全題庫精選 " + QUIZ_QUESTION_COUNT + " 題綜合挑戰，有效達標獲雙倍獎勵！";
+    banner.textContent = "🌟 太叻喇！暫時未有明顯弱點單元，挑戰大樹或個人弱點特訓清埋未做新題！";
+    wtDesc.textContent = "優先重做舊錯題並依「大樹 → 小苗 → 萌芽」補滿 " + QUIZ_QUESTION_COUNT + " 題，有效達標獲雙倍獎勵！";
   }
 
   var barsBox = $("prog-topic-bars");
@@ -1364,14 +1373,14 @@ $("btn-toggle-pin").addEventListener("click", function(){
 $("btn-logout").addEventListener("click", handleLogout);
 
 // ============================================================
-// 0-Token 弱點加權抽題引擎（純前端執行）
-// - 歷史紀錄 0 筆：純隨機抽 N 題
-// - 有歷史紀錄：50% 最弱 2 單元（舊錯題重做＋同單元新題）/ 33% 其他未做新題 / 17% 已掌握單元複習
+// 0-Token 拔尖班高效抽題引擎（純前端執行）
+// - 一般模式（萌芽／小苗／大樹）：不放回牌堆式新題優先，抽滿一輪自動重置
+// - 個人弱點特訓（weak）：真錯題消滅戰（優先所有真實錯題，再依 大樹 → 小苗 → 萌芽 補未做新題）
 // ============================================================
 function getAllUniqueQuestions(){
   var seen = {};
   var all = [];
-  ["sprout","sapling","tree"].forEach(function(lvl){
+  ["tree","sapling","sprout"].forEach(function(lvl){
     (QUESTIONS[lvl].items || []).forEach(function(item){
       if(!seen[item.id]){
         seen[item.id] = true;
@@ -1389,14 +1398,11 @@ function selectQuestions(level){
 
   var targetCount = Math.min(QUIZ_QUESTION_COUNT, pool.length);
   var hist = session.history || { total_attempts: 0, wrong_ids: [], topic_accuracy: [] };
-  var weakTopics = getWeakTopicsList();
-  var hasHistory = (hist.total_attempts || 0) > 0 && weakTopics.length > 0;
+  var studentKey = session.student ? session.student.student_key : "";
+  var seenIdSet = studentKey ? getSeenIds(studentKey) : {};
 
   var selected = [];
   var pickedIds = {};
-  var weakPicked = 0;
-  var otherPicked = 0;
-  var masteredPicked = 0;
 
   function takeFrom(candidates, limit){
     if(limit <= 0) return 0;
@@ -1413,67 +1419,41 @@ function selectQuestions(level){
     return added;
   }
 
-  if(!hasHistory){
-    takeFrom(pool, targetCount);
-  } else {
-    var nWeak = Math.round(targetCount * 0.50);
-    var nOther = Math.round(targetCount * 0.33);
-    var nMastered = targetCount - nWeak - nOther;
-    if(targetCount >= 3 && nMastered <= 0){
-      nOther = Math.max(0, nOther - 1);
-      nMastered = targetCount - nWeak - nOther;
-    }
-
-    var weakSet = {};
-    weakTopics.forEach(function(t){ weakSet[t] = true; });
-
+  if(level === "weak"){
     var wrongIdSet = {};
     (hist.wrong_ids || []).forEach(function(id){ wrongIdSet[id] = true; });
 
-    var seenIdSet = session.student ? getSeenIds(session.student.student_key) : {};
-    Object.keys(wrongIdSet).forEach(function(id){ seenIdSet[id] = true; });
+    // 1. 優先抽取所有真實答錯過的題目（錯題消滅戰）
+    var realWrongs = pool.filter(function(it){ return !!wrongIdSet[it.id]; });
+    takeFrom(realWrongs, targetCount);
 
-    var masteredSet = {};
-    (hist.topic_accuracy || []).forEach(function(t){
-      if(!weakSet[t.topic] && Number(t.accuracy) >= 80){
-        masteredSet[t.topic] = true;
-      }
+    // 2. 剩餘名額依「大樹 → 小苗 → 萌芽」優先抽未做過的新題
+    var tierOrder = ["tree", "sapling", "sprout"];
+    tierOrder.forEach(function(lvl){
+      if(selected.length >= targetCount) return;
+      var unseenTier = (QUESTIONS[lvl].items || []).filter(function(it){ return !seenIdSet[it.id]; });
+      takeFrom(unseenTier, targetCount - selected.length);
     });
 
-    // 1. 50%：最弱 2 個單元（優先抽舊錯題重做 + 同單元未做新題）
-    var weakPool = pool.filter(function(it){ return !!weakSet[extractTopicCode(it.id)]; });
-    var weakOldWrong = weakPool.filter(function(it){ return !!wrongIdSet[it.id]; });
-    var weakFresh = weakPool.filter(function(it){ return !seenIdSet[it.id]; });
-
-    var redoLimit = Math.max(1, Math.floor(nWeak * 0.5));
-    weakPicked += takeFrom(weakOldWrong, Math.min(redoLimit, nWeak));
-    weakPicked += takeFrom(weakFresh, nWeak - weakPicked);
-    weakPicked += takeFrom(weakPool, nWeak - weakPicked);
-
-    // 2. 33%：其他單元未做過的新題
-    var otherUnseenNonMastered = pool.filter(function(it){
-      var tc = extractTopicCode(it.id);
-      return !weakSet[tc] && !masteredSet[tc] && !seenIdSet[it.id];
-    });
-    var otherUnseenAny = pool.filter(function(it){
-      var tc = extractTopicCode(it.id);
-      return !weakSet[tc] && !seenIdSet[it.id];
-    });
-    var otherAny = pool.filter(function(it){ return !weakSet[extractTopicCode(it.id)]; });
-
-    otherPicked += takeFrom(otherUnseenNonMastered, nOther);
-    otherPicked += takeFrom(otherUnseenAny, nOther - otherPicked);
-    otherPicked += takeFrom(otherAny, nOther - otherPicked);
-
-    // 3. 17%：已掌握單元隨機抽題溫故知新
-    var masteredPool = pool.filter(function(it){ return !!masteredSet[extractTopicCode(it.id)]; });
-    masteredPicked += takeFrom(masteredPool, nMastered);
-
-    // 若任何分類題數不足，從其餘未選題目補足至 targetCount
+    // 3. 若全題庫未做新題不足，重置已做紀錄後依「大樹 → 小苗 → 萌芽」補滿
     if(selected.length < targetCount){
-      takeFrom(pool, targetCount - selected.length);
+      if(studentKey) resetSeenIdsForPool(studentKey, pool);
+      tierOrder.forEach(function(lvl){
+        if(selected.length >= targetCount) return;
+        takeFrom(QUESTIONS[lvl].items || [], targetCount - selected.length);
+      });
     }
     shuffleArray(selected);
+  } else {
+    // 一般模式：不放回牌堆式新題優先抽題
+    var unseen = pool.filter(function(it){ return !seenIdSet[it.id]; });
+    takeFrom(unseen, targetCount);
+
+    // 若未做題不足以填滿本次題數，先取盡未做題，再重置此難度已做紀錄並補足
+    if(selected.length < targetCount){
+      if(studentKey) resetSeenIdsForPool(studentKey, pool);
+      takeFrom(pool, targetCount - selected.length);
+    }
   }
 
   // 隨機排列選項，同時保留每個選項原本在題庫中的索引 origIndices（供錯題迷思統計用）
@@ -1678,7 +1658,7 @@ function finish(){
   // 動態顯示實際滿分（修復舊版寫死 / 10 分的 Bug）
   var lvlLabel = LEVEL_LABEL[state.level] || "萌芽";
   var weight = LEVEL_SCORE_WEIGHT[lvlLabel] || 10;
-  var weightedScore = Math.round(state.score * weight);
+  var weightedScore = Math.round(rate * 30 * weight);
   $("r-score").textContent = String(state.score);
   $("r-total").textContent = " / " + total + " 分";
   $("r-who").textContent = st["class"] + " 班 " + st.number + " 號 · " + levelDisplay + " · 正確率 " + pct + "%";
@@ -1745,9 +1725,9 @@ function finish(){
 }
 
 // ============================================================
-// Phase 5：按需 AI 弱點分析（答錯 >= 3 題顯示按鈕；嚴禁傳送 img）
+// Phase 5：按需 AI 弱點分析（答錯 >= 1 題顯示按鈕；嚴禁傳送 img）
 // ============================================================
-var AI_MIN_WRONG_TRIGGER = 3;
+var AI_MIN_WRONG_TRIGGER = 1;
 var aiCooldownTimer = null;
 var aiCompletedForRun = false;
 var currentSubmitPromise = null;
@@ -2246,9 +2226,10 @@ function normalizeUnifiedBoardRows(data){
     var lvl = String(r.level || "萌芽").trim();
     var score = Number(r.score) || 0;
     var mult = Number(r.multiplier) || LEVEL_SCORE_WEIGHT[lvl] || 10;
+    var rowTotal = Number(r.total) || 30;
     var wScore = (r.weighted_score !== undefined && !isNaN(Number(r.weighted_score)))
       ? Number(r.weighted_score)
-      : Math.round(score * mult);
+      : Math.round((score / rowTotal) * 30 * mult);
     var dur = Number(r.duration !== undefined ? r.duration : r.timeSeconds) || 0;
     var sortDur = dur > 0 ? dur : 9999999;
 
