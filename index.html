@@ -1403,6 +1403,11 @@ function selectQuestions(level){
 
   var selected = [];
   var pickedIds = {};
+  var weakPicked = 0;
+  var otherPicked = 0;
+  var masteredPicked = 0;
+  var weakTopics = getWeakTopicsList();
+  var isWeighted = false;
 
   function takeFrom(candidates, limit){
     if(limit <= 0) return 0;
@@ -1425,14 +1430,15 @@ function selectQuestions(level){
 
     // 1. 優先抽取所有真實答錯過的題目（錯題消滅戰）
     var realWrongs = pool.filter(function(it){ return !!wrongIdSet[it.id]; });
-    takeFrom(realWrongs, targetCount);
+    weakPicked = takeFrom(realWrongs, targetCount);
+    isWeighted = weakPicked > 0;
 
     // 2. 剩餘名額依「大樹 → 小苗 → 萌芽」優先抽未做過的新題
     var tierOrder = ["tree", "sapling", "sprout"];
     tierOrder.forEach(function(lvl){
       if(selected.length >= targetCount) return;
       var unseenTier = (QUESTIONS[lvl].items || []).filter(function(it){ return !seenIdSet[it.id]; });
-      takeFrom(unseenTier, targetCount - selected.length);
+      otherPicked += takeFrom(unseenTier, targetCount - selected.length);
     });
 
     // 3. 若全題庫未做新題不足，重置已做紀錄後依「大樹 → 小苗 → 萌芽」補滿
@@ -1440,19 +1446,19 @@ function selectQuestions(level){
       if(studentKey) resetSeenIdsForPool(studentKey, pool);
       tierOrder.forEach(function(lvl){
         if(selected.length >= targetCount) return;
-        takeFrom(QUESTIONS[lvl].items || [], targetCount - selected.length);
+        otherPicked += takeFrom(QUESTIONS[lvl].items || [], targetCount - selected.length);
       });
     }
     shuffleArray(selected);
   } else {
     // 一般模式：不放回牌堆式新題優先抽題
     var unseen = pool.filter(function(it){ return !seenIdSet[it.id]; });
-    takeFrom(unseen, targetCount);
+    otherPicked += takeFrom(unseen, targetCount);
 
     // 若未做題不足以填滿本次題數，先取盡未做題，再重置此難度已做紀錄並補足
     if(selected.length < targetCount){
       if(studentKey) resetSeenIdsForPool(studentKey, pool);
-      takeFrom(pool, targetCount - selected.length);
+      otherPicked += takeFrom(pool, targetCount - selected.length);
     }
   }
 
@@ -1478,7 +1484,7 @@ function selectQuestions(level){
 
   return {
     items: prepared,
-    isWeighted: hasHistory,
+    isWeighted: isWeighted,
     weakPicked: weakPicked,
     otherPicked: otherPicked,
     masteredPicked: masteredPicked,
@@ -1564,7 +1570,7 @@ function renderQuestion(){
 
   var wNote = $("q-weighted-note");
   if(state.selectionMeta && state.selectionMeta.isWeighted && state.selectionMeta.weakPicked > 0){
-    wNote.textContent = "🎯 弱點加權（含 " + state.selectionMeta.weakPicked + " 題加強題）";
+    wNote.textContent = "🎯 錯題消滅戰（含 " + state.selectionMeta.weakPicked + " 題真實錯題）";
     wNote.classList.remove("hidden");
   } else {
     wNote.classList.add("hidden");
