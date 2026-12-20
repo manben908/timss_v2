@@ -1,0 +1,1212 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<link rel="icon" href="data:," />
+<title>老師實體補底分析報告 — 小四科學 TIMSS</title>
+<style>
+  :root{
+    --bg:#f4f7f3; --surface:#ffffff; --surface2:#eef4ec;
+    --ink:#1b2619; --muted:#566654; --line:#d0ddd0;
+    --green:#2e7d32; --green-dark:#1b5e20; --green-soft:#e1f2de;
+    --amber:#d97706; --amber-soft:#fef3c7;
+    --red:#c62828; --red-soft:#fee2e2;
+    --blue:#1565c0; --blue-soft:#e3eefb;
+    --shadow:0 4px 18px rgba(27,94,32,.08);
+    --radius:16px;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"PingFang TC","PingFang HK","Microsoft JhengHei","Noto Sans TC",system-ui,sans-serif;
+    line-height:1.55;
+  }
+  button, input, select{font:inherit}
+  button, select, input{min-height:42px}
+
+  .wrap{max-width:1120px;margin:0 auto;padding:20px 16px 60px}
+  .hidden{display:none !important}
+
+  /* 登入畫面 */
+  .login-shell{max-width:520px;margin:40px auto}
+  .card{
+    background:var(--surface);border:1px solid var(--line);
+    border-radius:var(--radius);box-shadow:var(--shadow);
+    padding:20px 22px;margin-bottom:18px;
+  }
+  .card h2{margin:0 0 12px;font-size:1.22rem;font-weight:900;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .field{display:block;margin-bottom:14px}
+  .field span{display:block;font-weight:800;font-size:.95rem;margin-bottom:6px}
+  .field input{
+    width:100%;padding:11px 14px;border:2px solid var(--line);border-radius:12px;
+    font-size:1rem;background:var(--surface);color:var(--ink);
+  }
+  .field input:focus{outline:3px solid var(--green-soft);border-color:var(--green)}
+  .btn{
+    cursor:pointer;border:none;border-radius:12px;font-weight:800;
+    padding:10px 16px;font-size:.96rem;display:inline-flex;align-items:center;justify-content:center;gap:6px;
+    text-decoration:none;
+  }
+  .btn:disabled{opacity:.55;cursor:not-allowed}
+  .btn-primary{background:var(--green);color:#fff}
+  .btn-blue{background:var(--blue);color:#fff}
+  .btn-amber{background:var(--amber);color:#fff}
+  .btn-ghost{background:var(--surface);color:var(--ink);border:2px solid var(--line)}
+  .btn-danger{background:var(--red-soft);color:var(--red);border:2px solid #f5b5b5}
+  .btn-full{width:100%}
+  .err-box{
+    display:none;background:var(--red-soft);color:var(--red);
+    border:1.5px solid #f5b5b5;border-radius:12px;padding:11px 14px;font-weight:800;margin-top:12px;
+  }
+  .err-box.show{display:block}
+  .muted-note{color:var(--muted);font-size:.9rem;margin:8px 0 0}
+
+  /* 頂部標題與工具列 */
+  .report-header{
+    display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap;
+    margin-bottom:16px;padding-bottom:14px;border-bottom:2px solid var(--line);
+  }
+  .report-header h1{margin:0 0 4px;font-size:1.55rem;font-weight:900;color:var(--green-dark)}
+  .header-meta{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:6px}
+  .meta-pill{
+    background:var(--surface);border:1px solid var(--line);border-radius:99px;
+    padding:4px 12px;font-size:.86rem;font-weight:800;color:var(--ink);
+  }
+  .meta-pill.privacy{background:var(--green-soft);border-color:var(--green);color:var(--green-dark)}
+
+  .toolbar{
+    display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+    background:var(--surface);border:1px solid var(--line);border-radius:14px;
+    padding:12px 14px;margin-bottom:18px;box-shadow:var(--shadow);
+  }
+  .toolbar select{
+    padding:8px 12px;border:2px solid var(--line);border-radius:10px;
+    font-weight:800;background:var(--surface);color:var(--ink);min-width:150px;
+  }
+  .toolbar-spacer{flex:1}
+
+  /* KPI 總覽 */
+  .kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+  @media (max-width:760px){.kpi-grid{grid-template-columns:repeat(2,1fr)}}
+  .kpi-card{
+    background:var(--surface);border:1px solid var(--line);border-radius:14px;
+    padding:14px 16px;box-shadow:var(--shadow);
+  }
+  .kpi-card .klabel{font-size:.85rem;color:var(--muted);font-weight:800}
+  .kpi-card .knum{font-size:1.75rem;font-weight:900;color:var(--green-dark);line-height:1.2;margin:4px 0}
+  .kpi-card .ksub{font-size:.82rem;color:var(--muted);font-weight:700}
+
+  .level-strip{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+  .level-chip{
+    background:var(--surface2);border:1px solid var(--line);border-radius:10px;
+    padding:7px 12px;font-size:.88rem;font-weight:800;
+  }
+
+  /* 模塊一：單元掌握熱力圖 */
+  .legend-row{display:flex;gap:10px;flex-wrap:wrap;font-size:.84rem;font-weight:800;margin-bottom:12px}
+  .badge{display:inline-flex;align-items:center;gap:4px;border-radius:99px;padding:3px 10px;font-size:.82rem;font-weight:800;white-space:nowrap}
+  .badge.red{background:var(--red-soft);color:var(--red);border:1px solid #f5b5b5}
+  .badge.yellow{background:var(--amber-soft);color:#92400e;border:1px solid #fcd34d}
+  .badge.green{background:var(--green-soft);color:var(--green-dark);border:1px solid #a5d6a7}
+  .badge.blue{background:var(--blue-soft);color:var(--blue);border:1px solid #bbdefb}
+  .badge.gray{background:var(--surface2);color:var(--muted);border:1px solid var(--line)}
+
+  .heatmap-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+  .hm-cell{
+    border-radius:12px;padding:12px 14px;border:1.5px solid var(--line);background:var(--surface);
+    break-inside:avoid;
+  }
+  .hm-cell.red{border-color:#ef9a9a;background:#fff7f7}
+  .hm-cell.yellow{border-color:#fcd34d;background:#fffdf2}
+  .hm-cell.green{border-color:#a5d6a7;background:#f5fbf4}
+  .hm-top{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px}
+  .hm-name{font-weight:900;font-size:.95rem}
+  .hm-code{font-size:.78rem;color:var(--muted);font-weight:800}
+  .hm-bar-bg{height:10px;border-radius:99px;background:rgba(0,0,0,.08);overflow:hidden;margin:6px 0}
+  .hm-bar-fill{height:100%;border-radius:99px}
+  .hm-bar-fill.red{background:var(--red)}
+  .hm-bar-fill.yellow{background:var(--amber)}
+  .hm-bar-fill.green{background:var(--green)}
+  .hm-meta{font-size:.82rem;color:var(--muted);font-weight:700}
+
+  /* 模塊二：殺手題與迷思概念榜 */
+  .killer-list{display:grid;gap:12px}
+  .killer-card{
+    border:1.5px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--surface2);
+    break-inside:avoid;
+  }
+  .killer-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+  .killer-rank{
+    background:var(--red);color:#fff;font-weight:900;border-radius:8px;
+    padding:2px 9px;font-size:.86rem;
+  }
+  .killer-q{font-weight:800;font-size:1rem;margin:0 0 8px;color:var(--ink)}
+  .killer-alt{font-size:.84rem;color:var(--muted);margin:0 0 8px;background:var(--surface);padding:6px 10px;border-radius:8px;border:1px dashed var(--line)}
+  .killer-answers{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+  @media (max-width:640px){.killer-answers{grid-template-columns:1fr}}
+  .ans-box{border-radius:10px;padding:8px 11px;font-size:.88rem;font-weight:800}
+  .ans-box.correct{background:var(--green-soft);color:var(--green-dark);border:1px solid #a5d6a7}
+  .ans-box.distractor{background:var(--red-soft);color:var(--red);border:1px solid #f5b5b5}
+  .dist-bars{display:grid;gap:5px;margin-bottom:8px}
+  .dist-row{display:grid;grid-template-columns:minmax(150px,1.25fr) 1.4fr 88px;align-items:center;gap:8px;font-size:.84rem;font-weight:700}
+  .dist-track{height:10px;border-radius:99px;background:var(--surface);border:1px solid var(--line);overflow:hidden}
+  .dist-fill{height:100%;background:var(--red);border-radius:99px}
+  .dist-fill.secondary{background:var(--amber)}
+  .killer-students{font-size:.82rem;color:var(--muted);font-weight:700}
+
+  /* 模塊三：按弱點自動分組名單 */
+  .groups-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+  .group-card{
+    border:1.5px solid var(--line);border-radius:14px;padding:13px 15px;background:var(--surface);
+    break-inside:avoid;
+  }
+  .group-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+  .group-title{font-weight:900;font-size:.98rem}
+  .student-chips{display:flex;flex-wrap:wrap;gap:6px}
+  .student-chip{
+    background:var(--surface2);border:1px solid var(--line);border-radius:8px;
+    padding:3px 9px;font-size:.86rem;font-weight:800;color:var(--ink);
+  }
+
+  /* 模塊四：個人追蹤與參與度 */
+  .filter-bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+  .filter-btn{
+    cursor:pointer;border:1.5px solid var(--line);background:var(--surface2);color:var(--ink);
+    border-radius:99px;padding:6px 13px;font-size:.86rem;font-weight:800;min-height:36px;
+  }
+  .filter-btn.active{background:var(--green);border-color:var(--green);color:#fff}
+  .table-wrap{overflow-x:auto}
+  table.track-table{width:100%;border-collapse:collapse;font-size:.9rem}
+  table.track-table th, table.track-table td{
+    border-bottom:1px solid var(--line);padding:9px 8px;text-align:left;vertical-align:top;
+  }
+  table.track-table th{background:var(--surface2);font-weight:900;color:var(--ink);white-space:nowrap}
+  .trend-text{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.84rem;font-weight:700;color:var(--blue)}
+  .stubborn-tag{
+    display:inline-block;background:var(--red-soft);color:var(--red);border:1px solid #f5b5b5;
+    border-radius:6px;padding:2px 7px;font-size:.78rem;font-weight:800;margin:0 4px 4px 0;
+  }
+
+  /* AI 實體補底方案 */
+  .ai-card{border:2px solid var(--blue);background:linear-gradient(180deg,#f2f7fe 0%,#ffffff 32%)}
+  .ai-card h2{color:var(--blue)}
+  .ai-controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+  .ai-status{font-weight:800;font-size:.92rem;margin:6px 0}
+  .ai-status.warn{color:var(--amber)}
+  .ai-status.err{color:var(--red)}
+  .ai-status.ok{color:var(--green-dark)}
+  .ai-plan-body{
+    background:var(--surface);border:1.5px solid var(--line);border-radius:14px;
+    padding:16px 18px;margin-top:10px;line-height:1.7;
+  }
+  .ai-plan-body h3{margin:14px 0 6px;font-size:1.08rem;color:var(--green-dark);border-bottom:1px solid var(--line);padding-bottom:4px}
+  .ai-plan-body h3:first-child{margin-top:0}
+  .ai-plan-body p{margin:6px 0}
+  .ai-plan-body ul{margin:6px 0 10px;padding-left:22px}
+  .ai-plan-body li{margin-bottom:4px}
+  .archive-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)}
+  .archive-chip{
+    cursor:pointer;border:1.5px solid var(--line);background:var(--surface2);color:var(--ink);
+    border-radius:10px;padding:6px 11px;font-size:.84rem;font-weight:800;min-height:36px;
+  }
+  .archive-chip.active{border-color:var(--blue);background:var(--blue-soft);color:var(--blue)}
+
+  .print-only{display:none}
+
+  /* ===== A4 實體補底備課清單列印樣式 ===== */
+  @media print {
+    @page { size: A4 portrait; margin: 11mm; }
+    body{background:#fff !important;color:#111 !important;font-size:10.5pt;line-height:1.42}
+    .wrap{max-width:none;padding:0}
+    .no-print{display:none !important}
+    .print-only{display:block !important}
+    .card,.kpi-card,.killer-card,.group-card,.hm-cell,.ai-plan-body{
+      box-shadow:none !important;
+      -webkit-print-color-adjust:exact;
+      print-color-adjust:exact;
+    }
+    .card{padding:12px 14px;margin-bottom:12px;border:1px solid #bbb;border-radius:8px}
+    .report-header{margin-bottom:10px;padding-bottom:8px;border-bottom:2px solid #222}
+    .report-header h1{font-size:15pt;color:#111}
+    .kpi-grid{grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}
+    .kpi-card{padding:8px 10px}
+    .kpi-card .knum{font-size:13.5pt}
+    .heatmap-grid{grid-template-columns:repeat(3,1fr);gap:6px}
+    .hm-cell{padding:7px 9px}
+    .groups-grid{grid-template-columns:repeat(2,1fr);gap:8px}
+    .killer-card,.group-card,.hm-cell,tr{break-inside:avoid;page-break-inside:avoid}
+    h2{break-after:avoid;page-break-after:avoid;font-size:12pt}
+    table.track-table{font-size:9pt}
+    table.track-table th, table.track-table td{padding:5px 6px}
+    .print-notes-box{
+      margin-top:12px;border:1px dashed #888;border-radius:8px;padding:10px 12px;
+      break-inside:avoid;
+    }
+    .print-notes-lines{height:58px;border-bottom:1px solid #ccc;margin-top:6px}
+    .ai-card.empty-print-hide{display:none !important}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ===== 老師登入驗證畫面（密碼由 GAS 指令碼屬性驗證，前端零明文密碼） ===== -->
+  <section id="login-screen" class="login-shell">
+    <div class="card">
+      <h2>👩‍🏫 老師實體補底分析報告登入</h2>
+      <p class="muted-note" style="margin:0 0 16px">請輸入 Apps Script <code>/exec</code> 連結及指令碼屬性設定的 <code>TEACHER_PASSWORD</code>，讀取班級弱點熱力圖、迷思干擾項分佈及生成實體補底方案。</p>
+
+      <label class="field">
+        <span>Apps Script <code>/exec</code> 連結</span>
+        <input type="url" id="in-exec" placeholder="https://script.google.com/macros/s/.../exec">
+      </label>
+
+      <label class="field">
+        <span>老師密碼（TEACHER_PASSWORD）</span>
+        <input type="password" id="in-pw" placeholder="輸入後端設定的老師密碼" autocomplete="current-password">
+      </label>
+
+      <button type="button" class="btn btn-primary btn-full" id="btn-login">🔓 驗證並載入補底分析報告</button>
+      <div class="err-box" id="login-err"></div>
+      <p class="muted-note">🔒 隱私保護：本報告絕不讀取或顯示 <code>Roster_Private</code> 學生姓名，僅以「班別-學號」呈現。</p>
+      <p class="muted-note"><a href="index.html" style="color:var(--green-dark);font-weight:800">← 返回學生練習主頁</a></p>
+    </div>
+  </section>
+
+  <!-- ===== 老師報告主畫面 ===== -->
+  <section id="dashboard-screen" class="hidden">
+    <header class="report-header">
+      <div>
+        <h1>📊 小四科學 TIMSS 實體補底備課清單</h1>
+        <div class="header-meta">
+          <span class="meta-pill" id="meta-class">班別：全部班別</span>
+          <span class="meta-pill" id="meta-week">週次：—</span>
+          <span class="meta-pill" id="meta-generated">更新時間：—</span>
+          <span class="meta-pill privacy">🔒 僅顯示學號（姓名見試算表 Roster_Private）</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- 工具列（列印時隱藏） -->
+    <div class="toolbar no-print">
+      <label for="class-select" style="font-weight:800">篩選班別：</label>
+      <select id="class-select">
+        <option value="ALL">全部班別 (ALL)</option>
+      </select>
+      <button type="button" class="btn btn-ghost" id="btn-refresh">🔄 重新整理</button>
+      <button type="button" class="btn btn-blue" id="btn-gen-ai">🤖 生成 AI 實體補底方案</button>
+      <button type="button" class="btn btn-amber" id="btn-print">🖨️ 列印 A4 備課清單</button>
+      <span class="toolbar-spacer"></span>
+      <a class="btn btn-ghost" href="index.html">🏠 練習頁</a>
+      <button type="button" class="btn btn-danger" id="btn-logout">登出</button>
+    </div>
+
+    <div class="err-box no-print" id="dash-err"></div>
+
+    <!-- 總覽 KPI -->
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="klabel">參與學生數</div>
+        <div class="knum" id="kpi-students">0 / 0</div>
+        <div class="ksub" id="kpi-inactive">尚未開始：0 人</div>
+      </div>
+      <div class="kpi-card">
+        <div class="klabel">總測驗次數</div>
+        <div class="knum" id="kpi-records">0</div>
+        <div class="ksub">累計有效與練習提交</div>
+      </div>
+      <div class="kpi-card">
+        <div class="klabel">平均得分 / 正確率</div>
+        <div class="knum" id="kpi-avg">0%</div>
+        <div class="ksub" id="kpi-avg-score">平均 0 分</div>
+      </div>
+      <div class="kpi-card">
+        <div class="klabel">本週打敗大魔王</div>
+        <div class="knum" id="kpi-boss">0 人</div>
+        <div class="ksub" id="kpi-boss-rate">班級通關率 0%</div>
+      </div>
+    </div>
+
+    <div class="card" id="level-summary-card">
+      <h2>📈 各程度表現摘要</h2>
+      <div class="level-strip" id="level-strip"></div>
+    </div>
+
+    <!-- 模塊一：單元掌握熱力圖 -->
+    <div class="card">
+      <h2>🔥 一、單元掌握熱力圖（由弱至強排序）</h2>
+      <div class="legend-row">
+        <span class="badge red">🔴 紅燈 &lt;60%（優先實體補底）</span>
+        <span class="badge yellow">🟡 黃燈 60%–79%（課堂重點鞏固）</span>
+        <span class="badge green">🟢 綠燈 ≥80%（掌握良好）</span>
+      </div>
+      <div class="heatmap-grid" id="heatmap-grid"></div>
+    </div>
+
+    <!-- 模塊二：殺手題與迷思概念榜 -->
+    <div class="card">
+      <h2>💣 二、殺手題與迷思概念榜（高頻錯題及誤選干擾項比例）</h2>
+      <div class="killer-list" id="killer-list"></div>
+      <div class="no-print" style="margin-top:12px">
+        <button type="button" class="btn btn-ghost hidden" id="btn-toggle-killers">展開全部前 10 條殺手題</button>
+      </div>
+    </div>
+
+    <!-- 模塊三：按弱點自動分組名單 -->
+    <div class="card">
+      <h2>👥 三、按弱點單元自動分組名單（實體分組／分層工作紙）</h2>
+      <p class="muted-note" style="margin:0 0 12px">依學生歷史弱點自動歸組，老師可於 Google 試算表使用 <code>VLOOKUP</code> 對照 <code>Roster_Private</code> 找出對應姓名。</p>
+      <div class="groups-grid" id="weak-groups-grid"></div>
+    </div>
+
+    <!-- 模塊四：個人追蹤與參與度 -->
+    <div class="card">
+      <h2>🎯 四、個人追蹤、頑固錯題與週任務狀態</h2>
+      <div class="filter-bar no-print" id="track-filters">
+        <button type="button" class="filter-btn active" data-filter="all">全部學生</button>
+        <button type="button" class="filter-btn" data-filter="attention">⚠️ 未開始／本週零進度</button>
+        <button type="button" class="filter-btn" data-filter="stubborn">🔁 有頑固錯題（≥2次）</button>
+        <button type="button" class="filter-btn" data-filter="boss">🏆 本週已打敗大魔王</button>
+      </div>
+      <div class="table-wrap">
+        <table class="track-table">
+          <thead>
+            <tr>
+              <th>學號</th>
+              <th>練習次數</th>
+              <th>平均／最高</th>
+              <th>近期分數走勢</th>
+              <th>頑固錯題（答錯 ≥ 2 次）</th>
+              <th>本週大魔王／寵物</th>
+              <th>狀態</th>
+            </tr>
+          </thead>
+          <tbody id="tracking-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- AI 實體補底方案（OpenRouter 每班每週按需生成 + Report_Archive 存檔回看） -->
+    <div class="card ai-card empty-print-hide" id="ai-plan-card">
+      <h2>🤖 五、AI 實體課堂補底方案（每班按需生成並存檔）</h2>
+      <div class="ai-controls no-print">
+        <button type="button" class="btn btn-blue" id="btn-gen-ai-inline">🤖 生成本班實體補底方案</button>
+        <span class="muted-note" style="margin:0">將本班最弱 3 單元與前 5 殺手題（含干擾項比例，不含學生姓名與圖片）交由 OpenRouter 產出迷思診斷、10 分鐘實體重溫及分層補底建議。</span>
+      </div>
+      <div class="ai-status hidden" id="ai-status"></div>
+      <div id="ai-plan-meta" class="muted-note hidden" style="font-weight:800;margin-bottom:6px"></div>
+      <div class="ai-plan-body hidden" id="ai-plan-body"></div>
+      <div class="archive-bar no-print hidden" id="archive-bar">
+        <span style="font-weight:800;font-size:.86rem">🗂 歷史存檔（Report_Archive）：</span>
+        <div id="archive-chips" style="display:flex;gap:6px;flex-wrap:wrap"></div>
+      </div>
+    </div>
+
+    <!-- 列印專用備課筆記欄 -->
+    <div class="print-only print-notes-box">
+      <strong>📝 老師課堂實體補底備課筆記／點名跟進記錄：</strong>
+      <div class="print-notes-lines"></div>
+      <div class="print-notes-lines"></div>
+    </div>
+  </section>
+
+</div>
+
+<script>
+// ============================================================
+// 純文字題庫索引（266 題題幹、選項與 alt 描述，絕不含任何 Base64 圖片）
+// ============================================================
+var QUESTION_INDEX = {"BIO1_T1_001":{"q":"看上圖，在下表寫出圖中的生物和非生物各三種。以下哪一組正確？","opts":["生物：龜、青蛙、樹；非生物：石頭、水、太陽","生物：水、太陽、雲；非生物：龜、樹、草","生物：龜、石頭、水；非生物：青蛙、樹、太陽","生物：龜、青蛙、石頭；非生物：樹、草、水"],"a":0,"alt":"原圖場景，圖中有龜、青蛙、樹、草、石頭、水、太陽、雲等，學生須從圖中分辨生物與非生物。"},"BIO1_T1_002":{"q":"不同植物有不同形態的葉，以下哪項是葉的主要功能？","opts":["吸收水分","製造食物","傳送養分","生產種子"],"a":1},"BIO1_T1_003":{"q":"根據提示寫出人體器官名稱：(a)吸入空氣並排出二氧化碳；(b)舒張和收縮，把血液送到全身；(c)幫助消化食物，分泌酸液與食物混合成糊狀。以下哪一組正確？","opts":["(a)肺 (b)胃 (c)心臟","(a)肺 (b)心臟 (c)胃","(a)胃 (b)心臟 (c)肺","(a)心臟 (b)肺 (c)胃"],"a":1},"BIO1_T1_004":{"q":"以下哪種動物不屬於爬行類？","opts":["蛇","青蛙","烏龜","鱷魚"],"a":1},"BIO1_T1_005":{"q":"以下哪種是有脊椎動物？","opts":["魚","蟹","蟬","蜘蛛"],"a":0},"BIO1_T1_006":{"q":"以下哪種動物有六條腿？","opts":["蜘蛛","蝸牛","蚱蜢","章魚"],"a":2},"BIO1_T1_007":{"q":"以下哪種是外骨骼動物，即骨骼在身體外面？（選項為圖片）","opts":["圖A","圖B","圖C","圖D"],"a":1,"alt":"四幅動物圖片選項A至D，須看圖分辨哪種動物有外骨骼；正確答案為圖B。"},"BIO2_T1_001":{"q":"以下哪種動物是由卵孵化出來的？","opts":["馬","海豚","蛇","老鼠"],"a":2},"BIO2_T1_002":{"q":"以下哪種是胎生動物？","opts":["海馬","烏龜","鴨","鯨魚"],"a":3},"BIO2_T1_003":{"q":"比較以下四種動物，哪種在成長過程中身體形態的變化是最少的？","opts":["蝴蝶","青蛙","狗","蛾"],"a":2},"BIO2_T1_004":{"q":"下圖顯示三種植物種子散播的方式（圖A、圖B、圖C）。哪一圖顯示的是靠風力散播種子？","opts":["圖A","圖B","圖C","三圖都是靠風力"],"a":0,"alt":"三幅種子散播方式圖片標示A、B、C，須看圖分辨哪一幅是靠風力散播。"},"BIO2_T1_005":{"q":"有花植物一般都能夠利用果實裏的甚麼東西來繁殖？","opts":["葉子","樹皮","花瓣","種子"],"a":3},"BIO2_T1_006":{"q":"寫出蝴蝶的生命週期：__________ → __________ → __________ → 蝴蝶（成蝶）。以下哪一組正確？","opts":["卵 → 幼蟲（毛毛蟲）→ 蛹 → 成蝶","蛹 → 卵 → 幼蟲（毛毛蟲）→ 成蝶","卵 → 蛹 → 幼蟲（毛毛蟲）→ 成蝶","幼蟲（毛毛蟲）→ 卵 → 蛹 → 成蝶"],"a":0},"BIO2_T1_007":{"q":"寫出青蛙的生命周期。以下哪一項正確？","opts":["蝌蚪 → 卵 → 幼蛙 → 成蛙","卵 → 蝌蚪 → 幼蛙 → 成蛙","幼蛙 → 蝌蚪 → 卵 → 成蛙","卵 → 成蛙 → 蝌蚪"],"a":1},"BIO3_T1_001":{"q":"列出兩種以冬眠的方式應對寒冷天氣的動物。以下哪一組正確？","opts":["刺蝟、黑熊","蝙蝠、企鵝","刺蝟、燕子","黑熊、駱駝"],"a":0},"BIO3_T1_002":{"q":"以下哪個是植物在秋天落葉的主要原因？","opts":["為了長出更多的新葉","減少水分流失","吸收更多陽光","吸引動物靠近"],"a":1},"BIO3_T1_003":{"q":"以下哪個是企鵝羣聚在一起的最主要原因？","opts":["找食物","保持體温","標示領地","避免掠食"],"a":1},"BIO3_T1_004":{"q":"不同鳥類有不同形狀的喙。以下哪種鳥的喙最適合用來吸取花蜜？","opts":["寬而平的喙","短而厚的喙","長而細的喙","彎曲而尖的喙"],"a":2},"BIO3_T1_005":{"q":"以下哪種／些動物有保護色使牠們躲避天敵？I.大象 II.青蛙 III.獅子 IV.變色龍","opts":["只有IV","只有I和III","只有II和III","只有II和IV"],"a":3},"BIO3_T1_006":{"q":"很多鳥類會坐在蛋上直到孵化。以下哪個是鳥類坐在蛋上的最主要原因？","opts":["保護蛋不受其他動物取走","保護蛋不被雨淋","保護蛋不受風影響","保持蛋的温暖"],"a":3},"BIO3_T1_007":{"q":"海象沒有毛，但牠能在極寒的環境中生存。海象有甚麼可以幫助牠保暖？","opts":["牙齒","鬍鬚","脂肪層","鰭狀肢"],"a":2},"BIO4_T1_001":{"q":"以下哪種植物常見於高山寒冷地區？（選項為圖片）","opts":["圖A","圖B","圖C","圖D"],"a":3,"alt":"四幅植物圖片選項A至D，須看圖分辨哪種常見於高山寒冷地區；正確答案為圖D。"},"BIO4_T1_002":{"q":"食物鏈：蒲公英 → 甲蟲 → 喜鵲 → 鷹。(a)哪種生物是最高級的捕食者？(b)哪些生物是消費者？以下哪一組正確？","opts":["(a)鷹 (b)甲蟲、喜鵲、鷹","(a)喜鵲 (b)蒲公英、甲蟲","(a)鷹 (b)蒲公英、甲蟲、喜鵲","(a)蒲公英 (b)甲蟲、喜鵲"],"a":0},"BIO4_T1_003":{"q":"以下哪種動物既是捕食者又是獵物？","opts":["狐狸","藍鯨","蚯蚓","獅子"],"a":0},"BIO4_T1_004":{"q":"在食物鏈裏，植物的角色是甚麼？","opts":["生產者","消費者","分解者","捕食者"],"a":0},"BIO4_T1_005":{"q":"圈出圖中的草食性動物。以下哪一組正確？","opts":["大象、獅子、斑馬","大象、羚羊、斑馬","羚羊、獵豹、斑馬","大象、羚羊、獅子"],"a":1,"alt":"草原動物圖，圖中有大象、羚羊、斑馬及其他動物，須看圖圈出草食性動物。"},"BIO4_T1_006":{"q":"以下哪條食物鏈的途徑讓生物Y獲得最多的能量？","opts":["植物A → 蚱蜢 → 雞 → 生物Y","植物A → 毛蟲 → 鴿子 → 生物Y","植物A → 羊 → 生物Y","植物A → 生物Y"],"a":3},"BIO5_T1_001":{"q":"蛋白質是構成與修復身體組織的重要營養素。以下哪種食物能為身體提供較豐富的蛋白質？","opts":["蘋果","麪包","雞蛋","牛油"],"a":2},"BIO5_T1_002":{"q":"在均衡健康的飲食中，為甚麼要攝取豆類、魚、肉與雞蛋？","opts":["它們含有大量糖分。","它們提供優質的蛋白質。","它們是碳水化合物的最佳來源。","它們是維生素D的唯一來源。"],"a":1},"BIO5_T1_003":{"q":"以下哪項是人們每天刷牙最重要的原因？","opts":["保護牙齒，預防蛀牙和牙周病。","讓牙齒看起來更潔白。","讓口腔感覺清新。","清除食物的渣滓，減少口腔異味。"],"a":0},"BIO5_T1_004":{"q":"在進食相同分量的情況下，以下哪類食物能為身體提供最多的能量？","opts":["水果類","穀物類","蔬菜類","奶品類"],"a":1},"BIO5_T1_005":{"q":"在以下食物中選出三種組合一頓午餐，以符合健康均衡飲食原則：飯、薯條、油炸雞腿、蛋糕、雞蛋、糖果、即食麪、香腸、雪糕、菜。以下哪一組正確？","opts":["飯、糖果、薯條","薯條、油炸雞腿、蛋糕","飯、雞蛋、菜","即食麪、香腸、雪糕"],"a":2},"BIO5_T1_006":{"q":"舉出兩項可通過接種疫苗來預防的疾病。以下哪一組正確？","opts":["破傷風、貧血","麻疹、近視","流感、蛀牙","麻疹、流感"],"a":3},"BIO5_T1_007":{"q":"陳小姐常感覺頭暈並容易疲倦，醫生指出可能與貧血有關。為甚麼攝取含豐富鐵質的食物，能幫助改善她的情況？","opts":["鐵質是製造紅血球的必要原料，多吃含豐富鐵質的食物能幫助身體製造充足紅血球，改善貧血","鐵質能令骨骼變得更堅硬","鐵質能預防蛀牙","鐵質能直接提供大量能量，消除疲倦"],"a":0},"PS1_T1_001":{"q":"以下哪項不是混合物？","opts":["芝麻糊","汽水","鹽","牛奶"],"a":2},"PS1_T1_002":{"q":"以下哪項描述了「蒸發」的過程？","opts":["液體變成固體","液體變成氣體","固體變成液體","氣體變成液體"],"a":1},"PS1_T1_003":{"q":"水能以液態和氣態存在。分別舉出一個人類使用液態水和氣態水的例子。","opts":["液態水：飲用、烹飪；氣態水：蒸氣發電、蒸熟食物","液態水：蒸氣發電；氣態水：飲用","液態水：灌溉；氣態水：結冰保存食物","液態水：加濕；氣態水：洗澡"],"a":0},"PS1_T1_004":{"q":"子林在兩個相同的杯子中，倒入等量且相同溫度的熱水，並同時放入相同份量的糖。杯P用匙子攪拌10次，杯Q完全不攪拌。他最可能觀察到甚麼結果？","opts":["杯子P內的糖溶解得比較快。","杯子Q內的糖溶解得比較快。","兩杯水的糖溶解速度相同。","杯子Q內的糖一點也沒有溶解。"],"a":0},"PS1_T1_005":{"q":"以下哪種物品在潮濕的環境中放置一段時間後，最可能會生鏽？","opts":["塑膠尺","木製筷子","陶瓷瓶子","鐵製剪刀"],"a":3},"PS1_T1_006":{"q":"以下哪項是所有物體都具備的特性？","opts":["所有物體都是固體。","所有物體都有顏色。","所有物體都有體積。","所有物體都有味道。"],"a":2},"PS1_T1_007":{"q":"水在攝氏0度以下時會變成甚麼形態？","opts":["液態","氣態","固態","未能確定"],"a":2},"PS1_T1_008":{"q":"以下哪種物料最適合用作煮食鍋的鍋底？","opts":["塑膠","銅","木材","陶瓷"],"a":1},"PS1_T1_009":{"q":"以下哪種物品可以被磁鐵吸引？","opts":["玻璃杯","羊毛衣","鐵釘","塑膠尺"],"a":2},"PS1_T1_010":{"q":"以下哪個情況中，兩個磁鐵會互相吸引？（原題只有A、B、C三個圖選項；D為補加選項）","opts":["一塊磁鐵的N極對着另一塊磁鐵的S極","一塊磁鐵的N極對着另一塊磁鐵的N極","一塊磁鐵的S極對着另一塊磁鐵的S極","以上三種情況都會互相吸引"],"a":0},"PS1_T1_011":{"q":"以下哪項是化學變化？","opts":["冰融化成水","紙張被撕碎","蠟燭燃燒","鹽溶解在水中"],"a":2},"PS1_T1_012":{"q":"把糖加進水中，發現糖慢慢會在水中消失了。為甚麼？","opts":["糖蒸發了","糖凝固了","糖溶解了","糖腐爛了"],"a":2},"PS2_T1_001":{"q":"寫出兩種需要用電才能運作的家庭用品。","opts":["木椅、掃帚","蠟燭、火柴","手動開罐器、木筷子","電視、冰箱"],"a":3},"PS2_T1_002":{"q":"雨後出現彩虹的現象，顯示了陽光有甚麼特性？","opts":["陽光是由不同顏色的光所組成的。","陽光只有一種顏色。","陽光遇水後會變成固體。","陽光不能穿過空氣中的水點。"],"a":0},"PS2_T1_003":{"q":"風筒、熨斗、熱水煲在運作時，主要把電能轉換成甚麼？","opts":["聲能","熱能","化學能","光能"],"a":1},"PS2_T1_004":{"q":"下圖各顯示一個燈泡連接到電池和開關。哪個燈泡會亮起來？","opts":["圖A","圖B","圖C","圖D"],"a":2,"alt":"四幅電路圖A、B、C、D，各顯示燈泡、電池、開關和電線的不同連接方式。"},"PS2_T1_005":{"q":"以下哪項沒有使用可再生能源？","opts":["水力推動渦輪機發電。","太陽能板提供能量啟動電熱水爐。","風車推動農場的抽水系統。","使用汽油行駛的汽車。"],"a":3},"PS2_T1_006":{"q":"當天空中同時出現________（霧／陽光）與________（雨／雪）時，便可能看見彩虹。","opts":["陽光、雨","霧、雨","陽光、雪","霧、雪"],"a":0},"PS2_T1_007":{"q":"寫出兩個光源例子。","opts":["月亮、鏡子","書本、牆壁","玻璃窗、鋁箔","太陽、燃燒中的蠟燭"],"a":3},"PS2_T1_008":{"q":"以下哪項是可再生能源？","opts":["石油","天然氣","太陽能","煤"],"a":2},"PS2_T1_009":{"q":"寫出一種在日常生活中常用的能量形式，並舉一個例子說明它的用途。","opts":["電能／推動洗衣機","聲能／煮熟食物","光能／推動洗衣機轉動","熱能／為房間照明"],"a":0},"PS2_T1_010":{"q":"為甚麼陽光遇上空氣中的小水點後，可能會出現彩虹？","opts":["光在水點內發生反射。","光在水點內發生折射和分散成不同顏色。","光被水點吸收所有顏色。","水點被光照射後被蒸發。"],"a":1},"PS2_T1_011":{"q":"以下哪項是「熱」從一個地方傳到另一個地方的例子？","opts":["陽光照到鏡子，光線被反射出去。","手上的冰塊慢慢融化成水。","風吹動風鈴，令它發出聲音。","燈泡通電後發出光。"],"a":1},"PS2_T1_012":{"q":"以下哪項有關聲音的描述是正確的？","opts":["聲音可以在真空中傳播。","回聲是由於聲音被物體吸收而產生的。","由於物體在振動，所以我們聽到聲音。","用鼓棍敲擊鼓面時，聽到的聲音是由鼓棍直接產生的。"],"a":2},"PS3_T1_001":{"q":"小華把一顆石頭從高處放開。為甚麼石頭會向下加速落到地面？","opts":["因為空氣對石頭產生阻力。","因為地球對石頭有向下的吸引力。","因為石頭受磁力影響。","因為手對石頭施加向下的力。"],"a":1},"PS3_T1_002":{"q":"一位男孩在草地上踢向一個靜止的足球。為甚麼男孩踢球後，足球會開始向前滾動？","opts":["因為草地對足球產生摩擦力。","因為男孩的腳對足球施加推力。","因為地球對足球有重力作用。","因為空氣對足球產生阻力。"],"a":1},"PS3_T1_003":{"q":"在以下哪種情況中，物體的運動主要是由重力引起的？","opts":["男孩剎停腳踏車，使滾動的輪胎減速並停止。","女孩把橡皮拉長後鬆手，使橡皮回復到原來的形狀。","懸崖邊的石頭掉下，沿斜坡掉入海中。","女孩用磁鐵吸引鐵製紙夾，使紙夾移動。"],"a":2},"PS3_T1_004":{"q":"以下哪個使用工具的情況中，應用了槓桿原理？","opts":["用塑膠直尺量度直線的長度。","用剪刀剪紙。","用螺絲固定木板。","用金屬水壺裝水。"],"a":1},"PS3_T1_005":{"q":"不同人使用相同的槓桿撬起相同的大石頭，以下哪個因素一定不會改變？","opts":["施力的大小","施力的方向","手與支點之間的距離","石頭的重量"],"a":3},"PS3_T1_006":{"q":"在桌面上推動一個物體，以下哪種力會阻止它繼續前進？","opts":["重力","推力","摩擦力","拉力"],"a":2},"PS3_T1_007":{"q":"國華在相同大小的推力下，分別在四種不同的平面上以水平方向推動同一個木箱。在哪一種平面上推動木箱時，木箱所受到的摩擦力最大？","opts":["結冰的湖面","光滑的木桌桌面","鋪有短毛地毯的地面","在磁磚上灑了水的地面"],"a":2},"PS3_T1_008":{"q":"在相同的地面上拉動一個箱子時，以下哪種情況需要克服的摩擦力最大？","opts":["箱子內沒放任何東西","箱子內裝滿書本","在箱子下裝上4個輪子","在箱子與地面間塗上潤滑油"],"a":1},"PS3_T1_009":{"q":"以下哪個現象可以證明地球具有地心吸力？","opts":["飛機在空中飛行。","河水從高處往低處流動。","皮球落到地面後反彈起來。","汽車在平坦的路面上向前滑行。"],"a":1},"ES1_T1_001":{"q":"流經大壩的河水具有很大的能量，下列哪項是藉着這種能量製成的？","opts":["飲用水","熱水","太陽能","電能"],"a":3},"ES1_T1_002":{"q":"下列哪種土壤能提供養分、空氣和水分，讓植物長得最好？","opts":["沙土","黏土","壤土","礫石"],"a":2},"ES1_T1_003":{"q":"農夫在耕作時經常需要用水。他們可以怎樣做來避免浪費水？請選出一種方法。","opts":["清洗農具時讓水龍頭一直開着","收集雨水來澆灌作物","漏水的灌溉管道不用修理","在正午大量澆水，讓水分更快蒸發"],"a":1},"ES1_T1_004":{"q":"空氣是地球上一種重要的天然資源，人和動物都需要空氣來呼吸。寫出另一種地球上常用的天然資源，並說明它的用途。","opts":["天然資源：塑膠；用途：供人飲用、清潔等","天然資源：木材；用途：供人飲用、清潔等","天然資源：水；用途：供人飲用、清潔等","天然資源：水；用途：建造房屋、製造紙張等"],"a":2},"ES1_T1_005":{"q":"地球大部分的表面被甚麼覆蓋？","opts":["土壤","山","水","森林"],"a":2},"ES1_T1_006":{"q":"一位男孩說：「我們可以直接飲用海水。」這位男孩的說法是不正確的。為甚麼？","opts":["海水完全沒有鹽分，喝了會令身體缺鹽","海水含鹽量過高，直接飲用可能會讓身體不適","海水是淡水，所以不能直接飲用","海水溫度太低，直接飲用會令身體結冰"],"a":1},"ES1_T1_007":{"q":"古代植物的化石通常會保存在以下哪項？","opts":["海水中","冰川的冰層","地底的岩石裏","建築物的牆壁裏"],"a":2},"ES1_T1_008":{"q":"大量金屬，如銅和鐵，存在於以下哪項？","opts":["岩石","動物的骨頭","冰川和冰層","枯死的植物"],"a":0},"ES1_T1_009":{"q":"下圖顯示地球的構造。(a) 最外層稱為地核／地幔／地殼。(b) 寫出這一層由甚麼東西構成。","opts":["(a) 地幔；(b) 岩石","(a) 地殼；(b) 岩漿","(a) 地核；(b) 岩石","(a) 地殼；(b) 岩石"],"a":3},"ES1_T1_010":{"q":"地殼由大小不一的板塊組成。當這些板塊移動或互相碰撞時，會可能引發甚麼自然現象？請選出兩個。","opts":["地震、日食","火山爆發、潮汐","地震、火山爆發","山脈形成、彩虹"],"a":2},"ES1_T1_011":{"q":"水在許多方面都很重要。寫出我們使用水的兩種方式。","opts":["飲用：人和動物需要水來維持生命和健康；燃燒：用水作燃料生火","飲用：人和動物需要水來維持生命和健康；清潔：我們用水來清洗身體、衣物和家居用品","清潔：我們用水來清洗身體、衣物和家居用品；發光：用水照明","飲用：人和動物需要水來維持生命和健康；呼吸：人和動物直接用液態水呼吸"],"a":1},"ES1_T1_012":{"q":"以下哪種岩石是由岩漿冷卻和凝固後形成的？","opts":["火成岩","石灰岩","變質岩","沉積岩"],"a":0},"ES2_T1_001":{"q":"當雲中的溫度降到攝氏零度以下，雲裏的水蒸氣會凝結並凍結成冰晶，這些冰晶聚集在一起，形成甚麼並降落到地面？","opts":["雨","霜","雪","霧"],"a":2},"ES2_T1_002":{"q":"下列四項中，哪項最正確地描述四季中的「冬天」？","opts":["全年氣温最高的季節","有可能會下雪的季節","全年中白天最長的季節","樹葉開始生長的季節"],"a":1},"ES2_T1_003":{"q":"下列哪種情況中，霜比較容易形成？","opts":["晚上下雨且氣温高於 0°C","晚上晴朗且氣温低於 0°C","白天天氣炎熱時","陰天且氣温約 10°C"],"a":1},"ES2_T1_004":{"q":"在四個季節中，哪個季節日照時間最短？","opts":["春季","夏季","秋季","冬季"],"a":3},"ES2_T1_005":{"q":"北極地區動物的棲息地在過去幾十年間不斷縮小，以下哪項是主要原因？","opts":["人類佔用了牠們的棲息地。","南方較暖地區的動物北移，佔據了北極動物的棲息地。","北極氣候嚴寒，動物活動減少，導致棲息地縮小。","地球氣温上升，北極地區變得更暖，冰層在夏季融化得更快，令冰面面積逐年減少。"],"a":3},"ES3_T1_001":{"q":"把代表天體的英文字母填在橫線上。A. 太陽 B. 月球 C. 地球。1. 最大的天體，會發出光和熱的，是＿＿。2. ＿＿每年繞着太陽公轉一圈。3. 環繞地球運行的一個較小天體是＿＿。","opts":["1. A；2. B；3. C","1. A；2. C；3. B","1. C；2. A；3. B","1. B；2. C；3. A"],"a":1},"ES3_T1_002":{"q":"太陽為地球上的植物提供了甚麼？","opts":["太陽提供了光和熱。","太陽提供了水和土壤。","太陽提供了空氣和養分。","太陽提供了種子和雨水。"],"a":0},"ES3_T1_003":{"q":"地球自轉，所以地球上會出現白天和黑夜。圖中顯示地球、太陽光，以及城市 A 和城市 B 的位置。上圖中，城市＿＿正處於黑夜。","opts":["城市 A","城市 B","城市 A 和城市 B 都正處於黑夜","城市 A 和城市 B 都不正處於黑夜"],"a":0,"alt":"圖示地球受太陽光照射，城市 A 與城市 B 位於地球不同位置，須按圖判斷哪個城市背向太陽。"},"ES3_T1_004":{"q":"以下哪個天體能自己發出光？","opts":["地球","月球","太陽","火星"],"a":2},"ES3_T1_005":{"q":"寫出太陽和地球其中一個不同之處。","opts":["太陽比地球小，地球比太陽大。","太陽能自己發出光，地球不能。","地球能自己發出光，太陽不能。","太陽繞着地球公轉，地球不會繞着太陽公轉。"],"a":1},"ES3_T1_006":{"q":"地球繞着太陽公轉一圈需要多少時間？","opts":["12 小時","24 小時","一個月","一年"],"a":3},"ES3_T1_007":{"q":"子賢今天晚上觀察到滿月，大約多久後，他才能觀察到下一次滿月？","opts":["一年後","兩個月後","一個月後","兩星期後"],"a":2},"MOCK_BIO_T1_001":{"q":"以下哪種構造能幫助魚類在水中呼吸？","opts":["肺","鰓","鰭","皮膚"],"a":1},"MOCK_BIO_T1_002":{"q":"所有生物都具有哪些共同特徵？請寫出兩個。","opts":["能飛行、能進行光合作用","有心臟、有骨骼","需要食物或能量、能生長和發育","會游泳、會產卵"],"a":2},"MOCK_BIO_T1_003":{"q":"以下哪些身體部位屬於消化系統？（答案可多於一個）心臟、胃、肺、食道、肋骨","opts":["心臟、胃","肺、肋骨","胃、肺","胃、食道"],"a":3},"MOCK_BIO_T1_004":{"q":"志華栽種一顆豆類種子，記錄如下：A.植物結出果實。B.植物開花。C.胚芽長出，並向上生長成植物的莖。D.胚根發育，伸入土壤並向下生長。E.長出葉片，開始進行光合作用。以下哪項是植物由種子發育成植物的正確次序？","opts":["C → D → E → B → A","D → C → B → E → A","D → C → E → B → A","D → E → C → A → B"],"a":2},"MOCK_BIO_T1_005":{"q":"昆蟲X的生命週期各階段特徵如下表：P—停止進食，活動減少，逐漸形成「蛹」；Q—外形明顯變化，長出翅膀及觸角；R—從卵中孵化，經歷多次蜕皮生長，身體逐漸長大；S—發育成熟，成蟲能繁殖並產卵。以下哪項顯示昆蟲X的生命週期？","opts":["R → Q → P → S → R","R → P → Q → S → R","P → R → Q → S → P","S → P → R → Q → S"],"a":1,"alt":"原題四個選項為生命週期圖表（1）至（4），正確為（4）；階段P形成蛹、Q長出翅膀及觸角、R從卵孵化並蜕皮生長、S成蟲繁殖產卵。"},"MOCK_PS_T1_001":{"q":"當電燈亮起時，電能主要轉換成哪兩種能量？","opts":["熱能和聲音","光能和熱能","動能和光能","聲音和動能"],"a":1},"MOCK_PS_T1_002":{"q":"以下哪種工具最適合用來測量物體有多重？","opts":["秒錶","室温計","電子天平","捲尺"],"a":2},"MOCK_PS_T1_003":{"q":"磁鐵在以下哪種情況會互相排斥？","opts":["兩塊磁鐵的北極互相對着","一塊磁鐵的北極與另一塊磁鐵的南極互相對着","磁鐵靠近鐵釘","磁鐵遠離鐵釘"],"a":0},"MOCK_ES_T1_001":{"q":"地球圍繞太陽轉一圈約需要多久？","opts":["一天","一個月","一年","12 小時"],"a":2},"MOCK_ES_T1_002":{"q":"地球的大氣層由多種氣體組成。在大氣層中，哪種氣體所佔的比例最高？","opts":["氧","氬","氮","二氧化碳"],"a":2},"BIO1_T2_001":{"q":"以下哪項是螞蟻、蜜蜂和蝴蝶的其中一項共同特徵？","opts":["具有羽毛","具有鱗片","具有內骨骼","具有六條腿"],"a":3},"BIO1_T2_002":{"q":"圖中動物A、B、C、D，根據描述填字母：(i)有外骨骼和八條腿；(ii)有羽毛並且能飛；(iii)會在水中產卵而且皮膚濕潤。以下哪一組正確？","opts":["(i)B (ii)A (iii)D","(i)A (ii)B (iii)D","(i)B (ii)D (iii)A","(i)D (ii)A (iii)B"],"a":2,"alt":"四幅動物圖片，標示A、B、C、D，須看圖按外骨骼與八條腿、羽毛能飛、水中產卵皮膚濕潤等特徵配對。"},"BIO1_T2_003":{"q":"根據植物圖，寫出編號1至5每個部分的名稱及一項功能。以下哪一組正確？","opts":["1花：繁殖；2葉：製造食物；3根：吸收水分；4果實：保護種子；5莖：支撐","1莖：支撐；2根：吸收水分；3果實：保護種子；4花：繁殖；5葉：製造食物","1根：吸收水分；2花：繁殖；3葉：製造食物；4莖：支撐；5果實：保護種子","1葉：製造養分；2果實：保護種子；3莖：支撐及運輸；4根：固定及吸收水分；5花：繁殖"],"a":3,"alt":"植物圖標示編號1至5的各部分位置，須看圖辨認葉、果實、莖、根、花。"},"BIO1_T2_004":{"q":"貓頭鷹的頭骨有明顯的大眼窩，這項特徵有甚麼作用？","opts":["有助在夜間看得更清楚，捕捉獵物","有助咬碎堅硬的骨頭","有助在水中呼吸","有助聽見遠處獵物的聲音"],"a":0},"BIO1_T2_005":{"q":"老虎有一對非常強壯的牙齒，稱為犬齒。老虎用犬齒來做甚麼？","opts":["磨碎植物葉子","咬住、殺死和撕碎獵物","挖掘泥土築巢","梳理自己的毛髮"],"a":1},"BIO1_T2_006":{"q":"以下哪組動物全部都是哺乳類動物？","opts":["第一組：狗、貓、蛇","第二組：海豚、蝙蝠、大象","第三組：鱷魚、烏龜、貓","第四組：狗、貓頭鷹、海豚"],"a":1},"BIO2_T2_001":{"q":"子賢在學校花園的樹葉上看到一些毛毛蟲。幾個星期後毛毛蟲不見了，樹上卻出現了一些蝴蝶。以下哪項最有可能解釋這些蝴蝶的來源？","opts":["毛毛蟲被蝴蝶吃掉了。","毛毛蟲變成了蝴蝶。","樹葉長出了蝴蝶。","蝴蝶是從外地飛來的。"],"a":1},"BIO2_T2_002":{"q":"解釋為甚麼很多植物會生產大量種子或果實。","opts":["為了減少水分流失","為了讓植物長得更高","增加成功繁殖的機會","為了吸引人類採摘"],"a":2},"BIO2_T2_003":{"q":"四種植物：A.木棉 B.豌豆 C.龍眼 D.椰子。一般情況下，牠們的果實透過甚麽方法散播種子？以下哪一組正確？","opts":["A自力 B風力 C水力 D借助動物","A借助動物 B水力 C風力 D自力","A水力 B借助動物 C自力 D風力","A風力 B自力 C借助動物 D水力"],"a":3},"BIO2_T2_004":{"q":"以下哪項不是從父母遺傳的特徵？","opts":["鼻子的形狀","眼睛的顏色","耳垂的形狀","頭髮的長度"],"a":3},"BIO2_T2_005":{"q":"植物在繁殖時，會否把部分特徵遺傳給後代？如會，寫出兩個會遺傳的特徵。以下哪一項正確？","opts":["會，例如葉子的形狀和花瓣的顏色","會，例如花盆的大小和泥土的顏色","不會，只有動物才會遺傳特徵","不會，植物後代與親代完全不同"],"a":0},"BIO2_T2_006":{"q":"卵生動物會採取以下哪些方法來提高後代繁殖成功和存活的機會？I.生產較大的卵 II.生產大量的卵 III.在陽光下產卵 IV.保護未孵化的卵","opts":["只有I和II","只有II和IV","只有III和IV","只有II、III和IV"],"a":1},"BIO2_T2_007":{"q":"授粉是指花粉從花的雄蕊傳送到同一朵或另一朵花的雌蕊柱頭上的過程。圖中哪些箭咀顯示授粉？","opts":["只有箭咀I和II。","只有箭咀I和III。","只有箭咀II和III。","只有箭咀II和IV。"],"a":0,"alt":"花朵圖中有箭咀I、II、III、IV顯示花粉傳送方向，須看圖分辨哪些是雄蕊到雌蕊柱頭的授粉。"},"BIO2_T2_008":{"q":"以下哪些是人類的遺傳特徵？I.血型 II.眼睛顏色 III.皮膚顏色 IV.單眼皮或雙眼皮","opts":["只有III和IV","只有I、II和III","只有I、II和IV","I、II、III和IV"],"a":3},"BIO2_T2_009":{"q":"黃先生進行實驗（裝置I和裝置II，植物以透明膠袋覆蓋並置於水中）以找出植物哪個部分會吸收水分。(a)寫出實驗目的。(b)寫出18小時後觀察到的情況。(c)寫出結論。以下哪一組正確？","opts":["(a)找出葉是否吸收水分；(b)裝置I水位明顯下降，裝置II不變；(c)葉會吸收水分","(a)找出植物的根是否會吸收水分；(b)裝置II水位明顯下降，裝置I水位沒有改變；(c)植物的根會吸收水分","(a)找出植物的根是否會吸收水分；(b)兩裝置水位都明顯下降；(c)根不會吸收水分","(a)找出莖是否製造食物；(b)裝置II水位上升；(c)莖會吸收水分"],"a":1,"alt":"實驗裝置I與裝置II的對照圖，須看圖分辨兩裝置中植物根部與水的接觸情況及水位變化。"},"BIO3_T2_001":{"q":"子賢說：「駱駝的駝峰是用來儲水的，以便在乾旱的環境下生存。」子賢的説法不正確。為甚麼？","opts":["駝峰是用來儲存食物的","駱駝的駝峰是用來儲存脂肪的","駝峰是用來吸引同伴的","駱駝根本沒有駝峰"],"a":1},"BIO3_T2_002":{"q":"一盆薄荷。(a)把這盆植物放在房間中的哪個位置，能讓它長得最健康？(b)解釋原因。以下哪一組正確？","opts":["(a)放在黑暗的櫃子裏；(b)薄荷不需要光線","(a)放在房間中央；(b)中央最温暖","(a)放在窗邊；(b)薄荷需要充足光線進行光合作用，才能長得健康","(a)放在窗邊；(b)窗邊可避開所有陽光"],"a":2},"BIO3_T2_003":{"q":"燕子的食物主要是昆蟲。冬天時，燕子會遷徙到較暖的地方。為甚麼？","opts":["燕子冬天需要冬眠，所以遷徙","較暖地方沒有天敵，燕子不用覓食","冬天昆蟲太多，燕子要避開昆蟲","冬天氣温低，昆蟲大幅減少，燕子無法獲得足夠食物，須遷徙到較暖、昆蟲豐富的地方過冬"],"a":3},"BIO3_T2_004":{"q":"植物四個特徵：1.莖很肥厚 2.葉片呈細小的刺狀 3.有巨大的板根 4.樹木長得很高大。功能：A.減少水分流失 B.使樹幹穩定並幫助吸收更多水分 C.儲存水分 D.幫助植物獲得更多陽光。配對以下哪一組正確？","opts":["1C 2A 3B 4D","1D 2B 3A 4C","1B 2D 3C 4A","1A 2C 3D 4B"],"a":0},"BIO3_T2_005":{"q":"思文在跑100公尺賽跑的前後，量度他的脈搏和呼吸速率。你預期會有甚麼變化？(a)脈搏 (b)呼吸速率。以下哪一組正確？","opts":["(a)下降 (b)下降","(a)增加 (b)增加","(a)沒有改變 (b)增加","(a)增加 (b)沒有改變"],"a":1},"BIO3_T2_006":{"q":"許多沙漠動物在夜間更活躍。為甚麼？","opts":["夜間沒有任何天敵","夜間食物會自動出現","夜晚氣温較低，有助調節體温和減少水分流失","沙漠動物在日間需要冬眠"],"a":2},"BIO3_T2_007":{"q":"陳老師研究一種生物，發現牠喜歡生活在黑暗且乾燥的地方，並可在沒有水的情況下生存一個月。棲息地資料：A—低陽光量、每年降雨量20立方厘米；B—低陽光量、330；C—高陽光量、15；D—高陽光量、280。這種生物最有可能出現在哪個棲息地？","opts":["棲息地A","棲息地B","棲息地C","棲息地D"],"a":0},"BIO4_T2_001":{"q":"食物鏈：草 → 蚱蜢 → 蛙 → 蛇 → 鷹。如果蛙的數量突然大量減少，以下哪種情況最有可能發生？","opts":["蚱蜢的數量減少","蛇的數量增加","鷹的數量減少","草的數量增加"],"a":2},"BIO4_T2_002":{"q":"一個草原的生態環境中有草、兔、斑馬和獅子。以下哪條食物鏈是正確的？","opts":["草 → 兔 → 獅子 → 斑馬","草 → 斑馬 → 獅子","斑馬 → 草 → 獅子","兔 → 草 → 獅子"],"a":1},"BIO4_T2_003":{"q":"子彤把兩棵同類小樹苗栽種在林地，一棵在空曠林地邊緣，另一棵在高大樹木樹陰下，兩棵都能獲得雨水和土壤養分。為甚麼一段時間後，空曠處的樹苗長得更高更壯？","opts":["空曠處樹苗得到更多雨水，與陽光無關","空曠處泥土養分較多，樹苗不用陽光","植物需要陽光製造養分，空曠處樹苗吸收充足陽光製造足夠養分；樹蔭下陽光不足，養分製造得少，生長較慢","樹蔭下樹苗吸收太多陽光，生長受阻"],"a":2},"BIO4_T2_004":{"q":"為甚麼綠葉植物需要吸收陽光的能量？","opts":["在晚上保持温暖","進行光合作用來製造食物","把葉子變色","在晚上發光"],"a":1},"BIO4_T2_005":{"q":"生物P、Q、R及S同在一個自然環境中生活，吃與被吃關係：P的食物是Q、R；Q的食物是S。根據以上資料，以下哪條食物鏈是正確的？","opts":["P → R","Q → P → S","S → Q → P","Q → R"],"a":2},"BIO4_T2_006":{"q":"根據食物鏈M → N → O，以下哪項是不正確的？","opts":["M是食物鏈中的生產者。","O和N都是食物鏈中的消費者。","當N的數量增加時，O的數量亦會增加。","當O的數量減少時，M和N的數量不會受到影響。"],"a":3},"BIO4_T2_007":{"q":"熱帶雨林裏的植物為了吸收陽光，會有一些特別的適應特徵。請舉出兩種植物的適應特徵。以下哪一組正確？","opts":["植物在冬天落葉；種子靠水力散播","植物根部浮在水面；花朵顏色鮮艷","葉片變成針狀；莖儲存大量水分","高大喬木有板狀根支持長高爭取陽光；攀爬植物的莖攀援樹幹不斷向上生長爭取陽光"],"a":3},"BIO4_T2_008":{"q":"森林生態系統中樹木A非常高大、葉片寬大；樹木B矮小、葉片細小。如果樹木A數量不斷增加，預測樹木B數量會有甚麼變化，並解釋原因。","opts":["樹木B數量逐漸減少甚至消失，因兩者競爭陽光，樹木A濃密樹冠遮擋陽光，樹木B未能吸取足夠陽光，生長不良","樹木B數量不變，兩者互不影響","樹木B會長得比樹木A更高","樹木B數量增加，因樹木A為它提供更多陽光"],"a":0},"BIO5_T2_001":{"q":"子傑這兩天身體不舒服，出現發燒、喉嚨痛、全身痠痛和流鼻水症狀。寫出一個導致他出現這些症狀的原因。","opts":["他可能近視加深","他可能感染流感或其他呼吸道疾病","他可能吃得太飽","他可能缺乏運動"],"a":1},"BIO5_T2_002":{"q":"小美患上「紅眼症」，眼睛又紅又癢，並有很多分泌物。這種疾病怎樣在人與人之間傳播？","opts":["只會經空氣長距離傳播","經蚊子叮咬傳播","接觸患者眼睛分泌物後未洗手又觸碰自己的眼睛，或跟患者共用毛巾等個人物品","經進食受污染食物傳播"],"a":2},"BIO5_T2_003":{"q":"少東的同組同學不停咳嗽和流鼻涕。少東可以怎樣做，以減低自己可能被傳染疾病的機會？","opts":["不洗手並經常觸摸眼睛","與同學共用毛巾和水杯","與同學靠得更近，分享文具","保持適當距離，建議同學或自己戴口罩，勤洗手並避免觸摸口、鼻、眼睛"],"a":3},"BIO5_T2_004":{"q":"運動會當天，天氣炎熱且日照強烈。以下哪項最適合保護皮膚健康？","opts":["穿着短袖汗衣，以便散熱。","塗抹防曬霜，並戴上帽子。","多喝汽水，以增加能量。","穿着厚外套，保護皮膚。"],"a":1},"BIO5_T2_005":{"q":"你和朋友明天下午去遠足，預計在烈日下活動三小時。朋友不想塗防曬霜，你會怎樣向他説明防曬的重要性，並建議兩個防曬措施？","opts":["長時間曝曬可能曬傷皮膚，甚至增加患皮膚癌風險，建議塗防曬霜、戴帽子或穿長袖衣物保護皮膚","防曬霜可預防流感，建議多喝汽水","只要活動時間短就不用防曬，建議穿短袖","曬太陽只會令皮膚變黑，不用防曬"],"a":0},"BIO5_T2_006":{"q":"王先生每天喝兩罐汽水，汽水含大量糖分，長期攝取過多可能影響健康。(a)人體內多餘糖分會轉化成甚麼？A.肌肉 B.脂肪 C.骨骼 D.頭髮。(b)建議用哪些健康飲品代替汽水？舉兩個例子並説明原因。以下哪一組正確？","opts":["(a)A肌肉；(b)果汁和汽水，含糖可補充能量","(a)B脂肪；(b)白開水、無糖檸檬水或無糖茶，不含糖分，有助控制體重及避免血糖突然升高","(a)C骨骼；(b)奶茶和咖啡，含糖較少","(a)B脂肪；(b)汽水和糖水，味道較好"],"a":1},"PS1_T2_001":{"q":"詠兒有兩杯相同溫度、相同水量的水，她把相等重量的一整塊冰糖（杯P）及已敲碎的冰糖（杯Q）分別加入兩杯水中，並同時以相同速度攪拌相同時間。(a)哪杯冰糖溶解得比較快？(b)為甚麼？","opts":["(a)杯P較快；(b)整塊冰糖與水接觸的面積較大","(a)兩杯完全溶解的時間相同；(b)冰糖重量相同","(a)杯Q較快；(b)敲碎後冰糖的重量增加了","(a)杯Q較快；(b)敲碎後顆粒較小，與水接觸的面積更大"],"a":3},"PS1_T2_002":{"q":"把一冰塊放入一杯水中，冰塊會在甚麼位置？","opts":["沉在杯底","浮在水面，部份露出水面、部份浸在水中","完全浸在水中並停在杯中央","浮在水面之上，完全不接觸水"],"a":1},"PS1_T2_003":{"q":"早上下雨後，學校操場上出現幾個小水窪。中午時陽光強烈，同學們發現操場上的水窪已經消失。水窪裏的水到哪裏去？試用水的形態變化解釋。","opts":["水被陽光加熱後蒸發成水蒸氣，消失在空氣中。","水凝固成冰，藏在泥土裏。","水被陽光照射後變成氧氣。","水全部滲入地下，形態沒有改變。"],"a":0},"PS1_T2_004":{"q":"把一個充滿空氣的氣球壓入水中，然後放手，氣球會迅速浮於水面上。為甚麼？","opts":["因為水把氣球推向杯底。","因為氣球內的空氣變成了水。","因為氣球的重量比水大得多。","因為水對氣球產生的浮力大於氣球的重量／氣球內充滿空氣，整體密度較水小，使氣球往上移動並浮於水面上。"],"a":3},"PS1_T2_005":{"q":"三個盒子大小、形狀和物料完全相同，分別裝滿沙子、水和空氣。對於這三個盒子的重量，以下哪項描述是正確的？","opts":["裝空氣的盒子最重。","裝水的盒子最重。","裝沙子的盒子最重。","三個盒子的重量都一樣。"],"a":2},"PS1_T2_006":{"q":"以下哪件物品放在花園的泥土裏會最先被分解？","opts":["一根鐵釘","一塊石頭","一件塑膠玩具","一塊香蕉皮"],"a":3},"PS1_T2_007":{"q":"一顆強磁鐵可以分離以下哪種混合物？","opts":["沙子及鐵釘","沙子及糖粒","銅粒及紙粒","塑膠粒及木屑"],"a":0},"PS1_T2_008":{"q":"許多廚房用具都是由金屬製成的。(a)舉出一種由金屬製成的廚房用具。(b)金屬的哪一種性質使它適合製成該用具？","opts":["(a)鐵炒鍋；(b)金屬有良好導熱性，能快速且均勻地把爐火的熱量傳遞給食物","(a)鐵炒鍋；(b)金屬是良好的絕緣體，能阻止熱傳到食物","(a)木鍋鏟；(b)木材有良好導熱性","(a)鐵炒鍋；(b)金屬有磁性，能吸引食物"],"a":0},"PS1_T2_009":{"q":"文軒發現家中的舊式水煲是銅製的，新買的水煲則是不鏽鋼製的。(a)舊式水煲用銅，主要應用了銅的哪種特性？(b)寫出一項不鏽鋼較銅優勝的特點。","opts":["(a)銅不易導熱；(b)不鏽鋼導熱較銅快","(a)銅有磁性；(b)不鏽鋼容易生鏽","(a)銅是絕緣體；(b)不鏽鋼較容易腐蝕","(a)銅有良好導熱性，能快速把熱傳遞到水中；(b)不鏽鋼不易生鏽、較耐用、容易保養"],"a":3},"PS1_T2_010":{"q":"一位電工要設計電路，他應該選用哪種材料來製作導線？","opts":["矽膠","玻璃","銅","塑膠"],"a":2},"PS1_T2_011":{"q":"媽媽想要快速溶解急凍了的冰湯塊來做湯（冰湯塊是把湯水冷凍成的冰塊）。以下哪個方法可以使冰湯最快溶解？","opts":["把整塊冰湯塊放入冷水沖泡。","把冰湯塊敲碎，在水中不斷加熱並加以攪拌。","把冰湯塊放入冷水中等待一天。","把冰湯塊放入熱水中但不攪拌。"],"a":1},"PS1_T2_012":{"q":"智明把糖水與沙子混合在一起。寫出一種能把沙子與糖水分開的方法，並說明原理。","opts":["把混合物倒在濾紙上，沙子被濾紙截留，糖水通過濾紙流下來；利用固體與液體粒子大小不同來分開。","用磁鐵吸引沙子；利用沙子有磁性來分開。","把混合物加熱至糖水完全蒸發；這樣可直接得到糖水。","加入更多糖並攪拌；沙子會溶解在糖水中。"],"a":0},"PS1_T2_013":{"q":"玩具車車頂磁鐵的S極向車頭、N極向車尾，卓文在車尾後方手持另一塊磁鐵，想使玩具車向前移動。他應該怎樣操作手上的磁鐵來靠近玩具車？","opts":["把S極移近玩具車上磁鐵的N極","把N極移近玩具車上磁鐵的S極","把磁鐵放在車頭前方並以S極靠近車頭","他手持磁鐵，把N極移近玩具車上磁鐵的N極"],"a":3},"PS2_T2_001":{"q":"一個電路在位置A和位置B各有一個缺口。在位置A和位置B連接以下哪組東西，才能令燈泡亮起？","opts":["膠尺及鐵釘","陶瓷匙子及橡皮圈","連接正確的乾電池及金屬紙夾","木筷子及連接正確的乾電池"],"a":2},"PS2_T2_002":{"q":"把一支金屬湯匙放進一碗熱湯裏，過一會後用手拿湯匙喝湯，會有甚麼發現？","opts":["湯匙和湯的溫度都不變。","湯匙和湯的溫度都上升。","湯匙變冷，湯的溫度上升。","湯匙變熱，湯的溫度下降。"],"a":3},"PS2_T2_003":{"q":"在一個黑暗的房間裏，桌上放着一個皮球及四支完全相同的手電筒P、Q、R和S，都向着皮球。開啟其中兩支手電筒，桌上出現圖中所示的影子。哪兩支手電筒最可能被開啟了？","opts":["P和Q","P和S","Q和R","R和S"],"a":0,"alt":"皮球在桌中央，手電筒P在左上方、Q在右上方、R在左下方、S在右下方；皮球的兩道影子分別伸向左下方和右下方。"},"PS2_T2_004":{"q":"智明站在池塘邊的一棵大樹旁，看見水面上出現了一棵「倒立的大樹」。這是因為光遇到水面後發生了甚麼現象？","opts":["光被水吸收","光的折射現象","光的反射現象","光無法通過水"],"a":2},"PS2_T2_005":{"q":"子華用電線、燈泡、乾電池和開關接駁了一個簡單電路。開啟開關後燈泡沒有亮起。已知電池和燈泡本身運作正常，以下哪個情況最可能導致燈泡不會亮？","opts":["電路中有電線沒有接好。","電線的外殼是塑膠做的。","子華用手指開啟開關。","電路中的電線顏色不相同。"],"a":0},"PS2_T2_006":{"q":"少言用手電筒的光照向肥皂泡，發現肥皂泡表面出現彩虹般的彩色條紋。這現象說明了甚麼？","opts":["肥皂泡本身會發出不同顏色的光。","肥皂泡把手電筒的光分開成不同顏色的光。","手電筒的光被空氣中的小水點反射。","手電筒的光變成了不同顏色的光。"],"a":1},"PS2_T2_007":{"q":"以下交通工具用哪種能量來推動？A.電動腳踏車 B.汽油汽車 C.帆船","opts":["A.風能；B.電能；C.化學能","A.化學能；B.風能；C.電能","A.電能；B.風能；C.化學能","A.電能；B.化學能；C.風能"],"a":3},"PS2_T2_008":{"q":"雯雯分別在空房間和堆滿雜物的倉庫內拍手。在哪個地方聽到的回聲會較大聲？說明原因。","opts":["在空房間較大聲，因為牆壁和地面沒有被物件遮擋，聲音較容易被反射回來；雜物會吸收或阻擋聲音，使回聲變弱。","在堆滿雜物的倉庫較大聲，因為雜物會把聲音全部反射回來。","兩處回聲一樣大聲，因為拍手力度相同。","在空房間較大聲，因為空房間內沒有空氣傳播聲音。"],"a":0},"PS2_T2_009":{"q":"小美把一杯熱茶放進一個裝有自來水的淺碗中。過了一會兒，以下哪些描述是正確的？I.茶杯的溫度會下降。II.自來水的水溫會上升。III.熱能由自來水傳向茶杯。IV.茶杯和自來水溫立即會變得相同。","opts":["只有I。","只有I和II。","只有II和III。","只有II和IV。"],"a":1},"PS2_T2_010":{"q":"雪兒用手電筒從不同角度向有手柄的煎鍋照射。以下哪個一定不是煎鍋的影子？","opts":["扁平梯形鍋身連着手柄的影子","圓形鍋身連着手柄的影子","只有圓形、沒有手柄的影子","扁平梯形鍋身、看不到手柄的影子"],"a":2},"PS2_T2_011":{"q":"詠思想找出哪種物料最保暖。她把三個熱水袋分別裝入熱水，再分別用棉、羊毛和人造纖維的衣服包裹，測量水溫下降速度。為了讓測試公平，必須確保哪些因素相同？","opts":["熱水袋大小相同，但熱水初始溫度、份量和衣服厚度都不同","只有衣服物料不同，其餘包括熱水份量和測量時間間隔也不同","熱水初始溫度相同，但放置環境、包裹方式和測量時間間隔都不同","熱水袋的大小和種類、熱水的初始溫度和份量、衣服的厚度和包裹方式、測量水溫的時間間隔、放置環境都相同"],"a":3},"PS3_T2_001":{"q":"一件貨物在斜面上由高處向下滑動。子言要減慢貨物滑下的速度，他可以怎樣做？解釋原因。","opts":["增加斜面的粗糙度，例如鋪設粗糙的地毯，以增加摩擦力，減慢下滑速度。","把斜面磨得更光滑，以減少摩擦力。","把斜面弄得更陡，以增加摩擦力。","在貨物下塗潤滑油，以增加摩擦力。"],"a":0},"PS3_T2_002":{"q":"卓偉和妹妹在公園玩翹翹板。卓偉重40 kg，妹妹重20 kg。以下哪種方式最可能讓翹翹板保持平衡？","opts":["圖A","圖B","圖C","圖D"],"a":1,"alt":"四幅翹翹板圖：A卓偉和妹妹分別坐在兩端；B卓偉坐在較接近支點處，妹妹坐在遠端；C卓偉坐在遠端，妹妹坐在較接近支點處；D卓偉坐在遠端，妹妹坐在支點附近。"},"PS3_T2_003":{"q":"兩個大小相同和重量相同的球在光滑的地面上，沿相反方向滾動並互相碰撞。碰撞後，以下哪種情況最不可能發生？","opts":["其中一個球停下來，另一個球繼續移動。","兩個球改變原來的移動方向。","兩個球像沒有碰撞過一樣，方向和速度完全沒有改變。","兩個球一起向同一方向移動。"],"a":2},"PS3_T2_004":{"q":"汽車在雪地行駛時，輪胎容易打滑。司機可以採取甚麼措施來減少或防止打滑？以物理原理說明原因。","opts":["使用表面更光滑的輪胎，以減少摩擦力。","在輪胎上塗潤滑油，以減少摩擦力。","把輪胎充氣至完全沒有彈性，以消除摩擦力。","使用胎痕較深的防滑輪胎，或為輪胎加裝防滑鏈，以增加輪胎與地面的摩擦力，減少打滑。"],"a":3},"PS3_T2_005":{"q":"子銘探究斜面斜度與拉動木塊所需力大小的關係。他用不同數量的書本調整高度以改變斜度，再用彈簧秤沿斜面以均速向上拉動木塊，記錄讀數。為了確保實驗公平，以下哪些因素必須保持不變？(1)斜面的物料 (2)木塊的質量 (3)書本的數量 (4)拉動彈簧秤的方向","opts":["只有(1)、(2)及(3)。","只有(1)、(2)及(4)。","只有(2)、(3)及(4)。","(1)、(2)、(3)及(4)。"],"a":1},"PS3_T2_006":{"q":"一名運動員背着小型降落傘，踩着滑板在平直的地面上滑行。當滑行速度達到某一數值時，降落傘會自動張開。降落傘張開後，滑板的滑行速度會有甚麼變化？解釋原因。","opts":["滑板會逐漸減速，因為降落傘張開後與空氣接觸面積增加，空氣阻力變大，阻礙滑板向前運動。","滑板會加速，因為空氣阻力變小。","滑板速度不變，因為降落傘不接觸地面。","滑板會立即向後移動，因為空氣阻力把運動員向後拉。"],"a":0},"PS3_T2_007":{"q":"情境A：學生想打開曲奇罐的蓋子。情境B：搬運工人想把重物搬上四級樓梯。情境C：農民想從水井中提水。為每個情境選擇最合適的簡單機械（槓桿、滑輪、斜面）。","opts":["A：滑輪；B：槓桿；C：斜面","A：斜面；B：滑輪；C：槓桿","A：槓桿；B：滑輪；C：斜面","A：槓桿；B：斜面；C：滑輪"],"a":3},"ES1_T2_001":{"q":"下圖顯示沙漠中的綠洲。(a) 描述在沙漠耕作的一個困難或挑戰。(b) 描述在綠洲耕作的一個優點。","opts":["(a) 沙漠氣候炎熱乾燥，難以種植農作物；(b) 綠洲沒有水源，作物不用灌溉","(a) 沙漠雨水太多，作物容易被淹；(b) 綠洲有水源，可用來灌溉","(a) 沙漠氣候炎熱乾燥，難以種植農作物；(b) 綠洲有水源，可用來灌溉","(a) 沙漠土壤太肥沃，作物生長太快；(b) 綠洲陽光太弱，作物不用曬太陽"],"a":2},"ES1_T2_002":{"q":"不同類型的沙漠有以下哪個共同特點？","opts":["整年都非常温暖","有漫長的夏天","晝夜溫度都很低","降雨量少"],"a":3},"ES1_T2_003":{"q":"以下哪個圓形圖正確地顯示地球大氣層中主要氣體的比例？（各選項為圓形圖，見圖）","opts":["圓形圖 A（氮氣、氧氣、其他氣體）","圓形圖 B（氧氣、氮氣、其他氣體）","圓形圖 C（氮氣、氧氣、其他氣體）","圓形圖 D（氧氣、二氧化碳、其他氣體）"],"a":1,"alt":"四個圓形圖選項 A、B、C、D，顯示氮氣、氧氣及其他氣體（D 為氧氣、二氧化碳、其他氣體）所佔比例，各圖比例不同，須看圖比較。"},"ES1_T2_004":{"q":"科學家在山邊的岩石層中發現了珊瑚化石。以下哪個原因最能解釋在岩石層中發現珊瑚化石？","opts":["人或動物曾把珊瑚帶到山邊。","珊瑚以前曾在山邊生長。","這些岩石層以前是海底的一部分。","多年前岩石變成了珊瑚化石。"],"a":2},"ES1_T2_005":{"q":"圖中顯示海洋、河流、覆蓋雪的高山、山間池塘和小溪流，位置標示為 A、B、C、D。根據上圖，判斷以下各水流方向是否正確：(a) 水流由 B 流向 C；(b) 水流由 A 流向 B；(c) 水流由 C 流向 D；(d) 水流由 D 流向 B。","opts":["(a) 正確；(b) 正確；(c) 不正確；(d) 正確","(a) 不正確；(b) 正確；(c) 不正確；(d) 正確","(a) 不正確；(b) 不正確；(c) 正確；(d) 正確","(a) 不正確；(b) 正確；(c) 正確；(d) 不正確"],"a":1,"alt":"地形圖：海洋、河流、覆蓋雪的高山、山間池塘、小溪流，標示 A、B、C、D 四個位置，須按圖中地勢判斷水流方向。"},"ES1_T2_006":{"q":"(a) 判斷以下敘述是否正確：「海洋的鹽度比池塘高。」（正確／不正確）(b) 解釋你的答案。","opts":["(a) 不正確；(b) 池塘的水含有大量鹽分，而海水屬於淡水，因此池塘的鹽度比海洋高。","(a) 正確；(b) 池塘的水屬於淡水，主要由雨水或融雪形成；而海水含有大量鹽分，因此海洋的鹽度比池塘高。","(a) 正確；(b) 海洋的水主要由雨水或融雪形成，所以鹽度比池塘高。","(a) 不正確；(b) 海洋和池塘的鹽度完全相同。"],"a":1},"ES1_T2_007":{"q":"地球的結構可以分為三層，圖中由外至內標示為 A、B、C。根據以下特徵，判斷所描述的是地球的哪一層，並寫出該層的名稱。1. 溫度最高的一層是 A／B／C，稱為＿＿。2. 最薄的一層是 A／B／C，稱為＿＿。3. 含有流動的岩漿的一層是 A／B／C，稱為＿＿。","opts":["1. A，地殼；2. C，地核；3. B，地幔","1. C，地核；2. A，地殼；3. B，地幔","1. C，地核；2. B，地幔；3. A，地殼","1. B，地幔；2. A，地殼；3. C，地核"],"a":1,"alt":"地球剖面圖，地球結構分為三層，由外至內標示 A、B、C。"},"ES1_T2_008":{"q":"卓文在河邊撿起三塊相同種類的石頭。石頭 A 最大，外表粗糙，形狀不規則。石頭 B 最小，外表非常圓滑。石頭 C 的大小介乎以上兩者之間，外表稍為圓滑，但形狀不規則。根據卓文的描述，石頭＿＿最有可能是被河水從最遠的地方沖下來的。","opts":["石頭 A","石頭 B","石頭 C","三塊石頭被沖來的距離相同"],"a":1},"ES1_T2_009":{"q":"寫出人們使用花崗岩作為建築材料的原因。","opts":["花崗岩很柔軟，容易被水溶解。","花崗岩較堅硬，適合作為建築材料。","花崗岩很輕，可以浮在水面上。","花崗岩能自己發光，適合作為建築材料。"],"a":1},"ES1_T2_010":{"q":"科學家相信，海洋曾經覆蓋現在陸地大部分的地區。以下哪項在陸地上的發現，使科學家相信這一點？","opts":["沼澤","地下水","動物的骨頭","貝類化石"],"a":3},"ES2_T2_001":{"q":"子謙在花園的草地上放置了一個雨量計。今天下午二時至三時下了一場雨，圖中顯示雨量計在下午二時和下午三時的水位情況。根據上圖，子謙錄得由下午二時至三時的降雨量是：","opts":["1 mm","10 mm","30 mm","40 mm"],"a":1,"alt":"雨量計在下午二時和下午三時的兩個水位圖，刻度以毫米（mm）計，須讀取兩個水位之差。"},"ES2_T2_002":{"q":"仲衡在下午一時把一條絲帶綁在桿子上，觀察風的強度，當時風力很弱。到了下午二時，風力稍為增強，其後持續加強，至下午三時，風力非常強。假設風向沒有改變，絲帶在下午二時及下午三時的情況應是：","opts":["下午二時：絲帶被吹得稍為揚起；下午三時：絲帶被吹得接近水平、揚起得更高","下午二時：絲帶垂下不動；下午三時：絲帶垂下不動","下午二時：絲帶被吹得接近水平；下午三時：絲帶垂下不動","下午二時：絲帶被吹得稍為揚起；下午三時：絲帶向相反方向揚起"],"a":0},"ES2_T2_003":{"q":"下表顯示四個城市昨天的最低溫度、最高溫度及降水情況（雨或雪）。城市①：最低 -9°C，最高 2°C，降水 0 cm；城市②：最低 -20°C，最高 -12°C，降水 1.8 cm；城市③：最低 13°C，最高 19°C，降水 0 cm；城市④：最低 10°C，最高 16°C，降水 2.5 cm。哪個城市昨天下雨？","opts":["城市①","城市②","城市③","城市④"],"a":3},"ES2_T2_004":{"q":"水蒸氣冷卻後轉變成液態水的過程稱為甚麼？請舉出一個生活例子。","opts":["稱為蒸發；例子：從冰箱取出冷飲瓶後，瓶外出現水珠","稱為凝結；例子：從冰箱取出冷飲瓶後，瓶外出現水珠","稱為凝固；例子：清晨時，葉面上形成的露水","稱為融化；例子：清晨時，葉面上形成的露水"],"a":1},"ES2_T2_005":{"q":"下圖顯示某海港的年平均海平面高度（米），年份由 1990 年至 2020 年。(a) 描述該海港從 1990 年至 2020 年間，年平均海平面高度的變化情況。(b) 該海港的政府相信年平均海平面高度變化與氣候有關。以下哪項是造成這個變化的主要原因？平均降雨量增加／平均日照時間減少／全球暖化所導致。","opts":["(a) 年平均海平面高度下降；(b) 全球暖化所導致","(a) 年平均海平面高度上升；(b) 平均日照時間減少","(a) 年平均海平面高度上升；(b) 全球暖化所導致","(a) 年平均海平面高度沒有變化；(b) 平均降雨量增加"],"a":2,"alt":"折線圖：橫軸為年份（1990、2000、2010、2020），縱軸為海平面高度（米，1.2 至 1.6），顯示該海港年平均海平面高度隨年份的變化。"},"ES3_T2_001":{"q":"當地球上某城市 (A) 是白天時，另一個城市 (B) 卻是黑夜。以下哪項最能解釋這個現象？","opts":["太陽只照射到城市A。","月亮擋住了照向城市B 的陽光。","太陽每天繞地球轉一圈，城市A 面向太陽，所以是白天，城市B 背向太陽，所以是黑夜。","地球不停自轉，城市A 面向太陽，所以是白天，城市B 背向太陽，所以是黑夜。"],"a":3},"ES3_T2_002":{"q":"下表列出兩個行星的自轉周期（即行星自轉一圈所需的時間）：木星約 10 小時，地球約 24 小時。已知木星比地球大。詠然說：「木星的自轉速度比地球快。」智峰說：「我不同意。地球的自轉速度比木星快。」＿＿的説法正確。","opts":["詠然","智峰","詠然和智峰兩人的説法都正確","詠然和智峰兩人的説法都不正確"],"a":0},"ES3_T2_003":{"q":"下表列出四個行星與太陽的距離（單位：百萬公里）：火星約 228，天王星約 2871，地球約 150，土星約 1427。(a) 根據上表的資料，把這些行星與太陽的距離由最遠到最近排列。(b) 以上四個行星中，哪個的表面溫度最有可能最低？A. 火星 B. 天王星 C. 地球 D. 土星。","opts":["(a) 天王星，土星，地球，火星；(b) B. 天王星","(a) 地球，火星，土星，天王星；(b) B. 天王星","(a) 天王星，土星，火星，地球；(b) B. 天王星","(a) 天王星，土星，火星，地球；(b) D. 土星"],"a":2},"ES3_T2_004":{"q":"一名男孩説：「我上星期二晚上看到的月亮，和今晚看到的樣子不一樣。」(a) 為甚麼我們能夠看見月亮？A. 原因是月亮本身會發光。B. 原因是月亮反射來自地球的光。C. 原因是月亮反射來自太陽的光。(b) 為甚麼我們在不同的日子會看見月亮呈現不同的形狀？A. 原因是月亮繞着地球轉動所造成。B. 原因是月亮繞着太陽轉動所造成。C. 原因是月亮的形狀隨時間而改變。","opts":["(a) C. 原因是月亮反射來自太陽的光；(b) B. 原因是月亮繞着太陽轉動所造成","(a) A. 原因是月亮本身會發光；(b) A. 原因是月亮繞着地球轉動所造成","(a) C. 原因是月亮反射來自太陽的光；(b) A. 原因是月亮繞着地球轉動所造成","(a) B. 原因是月亮反射來自地球的光；(b) C. 原因是月亮的形狀隨時間而改變"],"a":2},"ES3_T2_005":{"q":"在一個晴朗的日子裏，心穎在學校操場上觀察垂直豎立旗桿的影子。她分別在早上 9 點、中午 12 點和下午 3 點畫下旗桿的影子位置。以下哪幅由心穎繪畫的圖最有可能顯示中午 12 點時的影子？（各選項為旗桿影子圖，見圖）","opts":["圖 A","圖 B","圖 C","以上皆不是"],"a":2,"alt":"三幅旗桿影子圖 A、B、C，顯示不同時間旗桿影子的長度和方向，須看圖判斷哪幅為中午 12 點的影子。"},"ES3_T2_006":{"q":"如果地球自轉的速度比現在慢，白天會出現甚麼變化？","opts":["白天會變長","白天會變短","白天的長短不會改變","每天會出現兩次白天"],"a":0},"MOCK_BIO_T2_001":{"q":"人們可以怎樣預防以下三種常見的傳染病？請為流感、紅眼症、登革熱各寫出一種預防方法。","opts":["流感：清除有積水容器；紅眼症：接種流感疫苗；登革熱：不與他人共用個人用品","流感：接種流感疫苗、在人多擁擠的公共場所佩戴口罩、勤洗手；紅眼症：不與他人共用個人用品、避免用手揉眼睛、勤洗手；登革熱：清除有積水容器以杜絕蚊患、郊遊時穿着淺色長袖衣服及長褲、在家中安裝紗窗或使用蚊帳","流感：安裝紗窗或使用蚊帳；紅眼症：清除有積水容器；登革熱：佩戴口罩、勤洗手","流感：避免用手揉眼睛；紅眼症：穿着淺色長袖衣服及長褲；登革熱：接種流感疫苗"],"a":1},"MOCK_BIO_T2_002":{"q":"小宇用顯微鏡觀察植物的一小塊切片，發現切片上有四個細小的開口M。(a)這塊切片最可能取自植物的哪個部分？A.根部 B.葉 C.花瓣 D.果實 (b)結構M的主要功能是甚麼？","opts":["(a)根部；(b)吸收土壤中的水分和礦物質","(a)花瓣；(b)吸引昆蟲傳播花粉","(a)葉；(b)讓植物吸取二氧化碳、釋出氧，並讓植物內過多的水分以水蒸氣形式散失到空氣中","(a)果實；(b)保護種子並幫助傳播種子"],"a":2,"alt":"顯微鏡下植物切片圖，表面有四個細小的開口，標示為M。"},"MOCK_BIO_T2_003":{"q":"子言準備三盆種類相同、大小相近的植物A、B、C：A保持完整；B移除了部位X；C移除了花和果實。放在陽光、溫度相同環境並定時澆水。四天後B逐漸枯萎，A和C仍正常生長。(a)X最可能是哪個部分？A.根 B.花 C.果實 D.葉 (b)移除花和果實對植物C的生長會有甚麼影響？","opts":["(a)葉；(b)植物不能進行光合作用，四天內立即枯萎","(a)根；(b)該植物的花能結果，果實裏的種子能繁殖後代，移除花和果實會影響該植物的繁殖","(a)花；(b)植物不能吸收水分，逐漸枯萎","(a)果實；(b)植物不能製造養分，立即死亡"],"a":1},"MOCK_BIO_T2_004":{"q":"小腸是人體消化系統中的重要器官。如果某人的小腸因疾病而令功能受損，最可能對他造成甚麼影響？","opts":["較容易感到飢餓","從食物中吸收到的養分減少","排便次數明顯減少","消化食物的速度顯著增加"],"a":1},"MOCK_BIO_T2_005":{"q":"在一個森林生態系統中，有以下一條食物鏈：蕨 → 蝸牛 → 綠繡眼 → 鷹。根據以上食物鏈，哪些生物是這個生態系統的「消費者」？","opts":["蕨、蝸牛、綠繡眼","蝸牛、綠繡眼","綠繡眼、鷹","蝸牛、綠繡眼、鷹"],"a":3},"MOCK_BIO_T2_006":{"q":"北極狐生活在非常寒冷、經常被冰雪覆蓋的極地，冬季有濃密、厚長的白色毛皮和厚實的皮下脂肪，夏季毛色轉為灰褐色、毛層較薄；城市狐生活在氣候較温暖的城市或林地，皮下脂肪層較薄，長有橙紅色短毛，季節變化時毛色不會改變。(a)寫出一種北極狐適應北極嚴寒環境的方法。(b)如果把一羣城市狐搬移到北極地區，寫出一個生存危機及其原因。","opts":["(a)夏季毛色轉為灰褐色以散熱；(b)城市狐毛色不變，夏季會過熱","(a)橙紅色短毛在雪地中作保護色；(b)城市狐脂肪厚，行動太慢","(a)濃密的毛皮和厚實的皮下脂肪幫助保持體温；(b)城市狐的毛較短、脂肪層較薄，保暖能力不足，在嚴寒環境中難以生存","(a)厚實皮下脂肪幫助游泳；(b)城市狐橙紅色毛髮令牠們不能游泳"],"a":2},"MOCK_PS_T2_001":{"q":"物質M在壓力正常的情況下，熔點為100°C，沸點為200°C。物質M在50°C、150°C、250°C時，分別處於哪種狀態（固體／液體／氣體）？","opts":["50°C：液體；150°C：氣體；250°C：固體","50°C：固體；150°C：液體；250°C：氣體","50°C：固體；150°C：氣體；250°C：液體","50°C：氣體；150°C：液體；250°C：固體"],"a":1},"MOCK_PS_T2_002":{"q":"家樂用手電筒照射一個小玩偶，使影子投射在後方的屏幕上。如果他想把影子縮小，他可以怎樣做？A.把手電筒移近小玩偶。B.把小玩偶移近屏幕。C.把手電筒移離小玩偶。","opts":["只有 A","只有 B","只有 C","只有 B 和 C"],"a":3},"MOCK_PS_T2_003":{"q":"可欣用兩個相同玻璃杯盛溫度、容量相同的熱水，分別用毛巾和鋁箔包裹，記錄水温：毛巾初始90°C、20分鐘後72°C；鋁箔初始90°C、20分鐘後60°C。(a)哪種物料的保温效能較好？解釋答案。(b)第三杯初始90°C熱水不用物料包裹，預測20分鐘後水温約是多少？A.高於72°C B.在60°C與72°C之間 C.低於60°C","opts":["(a)鋁箔，因20分鐘後水温較低；(b)高於72°C","(a)毛巾，因20分鐘後水温較高，表示熱散失較少，保温效能較好；(b)在60°C與72°C之間","(a)毛巾，因20分鐘後用毛巾包裹的水温較用鋁箔包裹的高，表示熱散失較少，保温效能較好；(b)低於60°C","(a)兩者相同，因初始水温相同；(b)高於72°C"],"a":2},"MOCK_PS_T2_004":{"q":"柏言設置兩組電路：電路A連接到電線的銅線部分，電路B連接到電線的塑膠外層。電路B的燈泡沒有亮起，電路A的燈泡亮起。已知燈泡和電池都正常運作，為甚麼兩個電路會出現不同的結果？","opts":["電路A的塑膠是導電體，電路B的銅是絕緣體","因為電路A連接的是銅線，銅是導電體，能讓電流通過使燈泡亮起；而電路B連接的是塑膠外層，塑膠是絕緣體，無法讓電流通過，所以燈泡沒有亮起","電路A的電池電量較多，電路B的電池電量較少","銅線和塑膠都能導電，只是電路B的燈泡較暗"],"a":1,"alt":"電路A與電路B圖：A連接到電線的銅線部分，B連接到電線的塑膠外層；A燈泡亮起，B燈泡沒有亮起。"},"MOCK_ES_T2_001":{"q":"晴朗天氣下，小華在早上8:00、中午12:00和下午4:00記錄旗桿影子的長度與方位。(a)哪個時間測量到的影子最短？(b)影子長度和方位變化可證明地球進行哪種運動？A.地球圍繞太陽公轉。B.地球繞着自轉軸自轉。C.月球圍繞地球運行。","opts":["(a)早上8:00；(b)地球圍繞太陽公轉","(a)下午4:00；(b)月球圍繞地球運行","(a)中午12:00；(b)地球繞着自轉軸自轉","(a)中午12:00；(b)地球圍繞太陽公轉"],"a":2},"MOCK_ES_T2_002":{"q":"某島國同時擁有豐富的「森林」資源和「煤礦」資源，政府考慮制定嚴格的環保法規。(a)哪種是可再生資源？哪種是不可再生資源？(b)政府立法限制每年砍伐林木的數量，並規定每砍伐一棵樹就必須補種一棵。這個政策怎樣幫助保護環境？","opts":["(a)可再生：煤礦；不可再生：森林；(b)增加煤礦儲量","(a)可再生：森林；不可再生：煤礦；(b)樹木的根部能抓住土壤，限制砍伐並補種有助減少水土流失和山泥傾瀉風險；樹木光合作用吸取二氧化碳並釋放氧，維持森林面積有助減緩全球暖化","(a)可再生：森林；不可再生：煤礦；(b)令樹木生長得更快，增加木材價格","(a)兩者都是可再生資源；(b)減少砍伐可令煤礦再生"],"a":1},"MOCK_ES_T2_003":{"q":"科學家在一座沒有湖泊和河流的高山上，發現了古代魚類的化石。根據這項發現，以下哪項解釋最合理？","opts":["很久以前，這些魚可以在陸地上生活。","很久以前，這個地方可能曾有海水、湖泊或河流，後來地形改變形成高山。","山上的動物把魚從海邊帶到高山上。","這些魚原本就生活在山上的岩石中。"],"a":1},"BIO1_T3_001":{"q":"在沙漠或乾旱環境中，植物的葉子往往呈針葉或細小狀，這個特徵怎樣有利植物在這種極端環境下生存？","opts":["細小葉子可儲存更多種子","葉面細小可吸收更多雨水","葉面細小，減少陽光吸收，降低水分流失和蒸發","針葉可吸引更多昆蟲授粉"],"a":2},"BIO1_T3_002":{"q":"圖顯示四種動物P、Q、R和S。智峰因P、Q、S有一項共同特徵把牠們歸入同一組。詠文說：「只是動物R有鼻子，所以智峰把P、Q、S歸入同一組。」(a)詠文正確嗎？為甚麼？(b)動物R與其他三種有甚麼不同？以下哪一組正確？","opts":["(a)不正確，動物Q也有鼻子；(b)只是R沒有喙","(a)正確，P、Q、S都沒有鼻子；(b)只是R沒有翅膀","(a)正確，P、Q、S都沒有鼻子；(b)只是R有四肢","(a)不正確，動物P也有鼻子；(b)只是R沒有翅膀"],"a":3,"alt":"四種動物P、Q、R、S的圖片，須看圖比較鼻子、翅膀、喙、四肢等特徵。"},"BIO1_T3_003":{"q":"螞蟻、海豚、袋鼠三種動物，學生甲說不應把海豚歸入同一組，因牠能在水中生活；乙說不應把袋鼠歸入同一組，因牠會分泌乳汁哺育幼兒；丙說不應把螞蟻歸入同一組，因牠用產卵方式繁殖。誰提出的原因不合理？為甚麼？","opts":["乙，因為海豚和袋鼠都會分泌乳汁哺育幼兒","丙，因為海豚和袋鼠也會產卵繁殖","三人的原因都合理","甲，因為螞蟻和袋鼠也能在水中生活"],"a":0},"BIO1_T3_004":{"q":"學賢和雅思用相同花盆、相同份量土壤，各種下一粒來自同一棵萬壽菊的種子，分別在家中照顧。比較後雅思的盆栽生長明顯較茂盛。描述雅思一種不同的照顧方式，以導致植物生長的差異。","opts":["雅思可能把植物放在完全黑暗的地方","雅思可能給植物更多水分、更多陽光或一些養分／肥料","雅思可能完全不照顧植物","雅思可能給植物較少水分和陽光"],"a":1},"BIO1_T3_005":{"q":"四位學生想了解「光照程度對種子發芽的影響」，把相同數量種子放在濕紙上。甲：全部放温暖光照充沛處；乙：全部放温暖光照微弱處；丙：一半光照較強、一半較弱，兩處溫度及濕度相同；丁：一半温暖光照較強、一半溫度較低光照較弱，濕度相同。(a)哪個建議是公平測試？(b)解釋原因。以下哪一組正確？","opts":["(a)學生甲；(b)光照充沛最有利發芽","(a)學生乙；(b)光照微弱最有利發芽","(a)學生丙；(b)兩組溫度和濕度相同，只有光照程度不同","(a)學生丁；(b)溫度和光照同時不同，比較更全面"],"a":2},"BIO2_T3_001":{"q":"在一個小島上，科學家發現只剩下幾隻雄性海龜，多年間島上已沒有任何雌性海龜。這種情況最有可能造成以下哪個結果？","opts":["雄性海龜會學會產卵，讓族群繼續生存。","雄性海龜會與其他動物交配，產生新的海龜。","雄性海龜會慢慢變成雌性，以繁殖後代。","沒有雌性海龜，這種海龜無法繁殖，族群最終會滅絕。"],"a":3},"BIO2_T3_002":{"q":"詠思發現菜園裏蜜蜂數量逐年減少，番茄花結出的果實數量也減少。(a)解釋為甚麼蜜蜂減少會影響番茄果實數量。(b)如果情況持續，番茄產量會怎樣？以下哪一組正確？","opts":["(a)蜜蜂負責散播種子；(b)產量會先升後跌","(a)蜜蜂吃掉番茄花；(b)產量會上升","(a)蜜蜂負責授粉，蜜蜂不足令花不能有效授粉，果實減少；(b)產量不斷下降，甚至可能無法收成","(a)蜜蜂減少令泥土變乾；(b)產量不變"],"a":2},"BIO2_T3_003":{"q":"嘉文認為番薯和番茄的繁殖方式不是完全相同，諾言認為完全相同。誰的説法正確？為甚麼？","opts":["諾言，兩者都只能用根繁殖","嘉文，番茄可以用根和莖繁殖，番薯只能用種子","諾言，兩者都只能用種子繁殖","嘉文，番薯可以用種子、根和莖繁殖，番茄主要用種子繁殖"],"a":3},"BIO2_T3_004":{"q":"「部分卵生動物生產大量的卵可以增加成功繁殖的機會。」(a)你同意嗎？(b)寫出原因。以下哪一組正確？","opts":["同意，因為即使部分卵被吃掉或沖走，其他也可以成功繁殖","不同意，因為卵的數量與繁殖成功無關","同意，因為卵越多，親代越容易保護全部卵","不同意，因為大量的卵會全部被吃掉"],"a":0},"BIO2_T3_005":{"q":"圖顯示不同植物的花P和花Q。(a)比較兩朵花雄蕊和雌蕊柱頭的位置：花P的雄蕊比柱頭低／高？花Q的雄蕊比柱頭低／高？(b)哪朵花不利於同花授粉？解釋。以下哪一組正確？","opts":["(a)P高、Q低；(b)花Q，雄蕊比柱頭低減少花粉落到柱頭的機會","(a)P低、Q高；(b)花P，雄蕊比柱頭低減少花粉落到同一朵花柱頭的機會","(a)P低、Q高；(b)花Q，雄蕊比柱頭高不利授粉","(a)P高、Q低；(b)花P，雄蕊比柱頭高不利授粉"],"a":1,"alt":"花P與花Q的剖面圖，須看圖比較每朵花雄蕊與雌蕊柱頭的高低位置。"},"BIO2_T3_006":{"q":"陳先生和太太育有心穎、銘賢、銘軒。特徵表：陳先生—單眼皮、有耳珠、不能捲舌；陳太—雙眼皮、耳垂沒有耳珠、能捲舌；心穎—雙眼皮、有耳珠、能捲舌；銘賢—單眼皮、有耳珠、不能捲舌；銘軒—雙眼皮、耳垂沒有耳珠、不能捲舌。(a)哪位子女從父母中的同一人遺傳了三個特徵？(b)圖中一位子女的耳朵（耳垂沒有耳珠），這是誰的耳朵？以下哪一組正確？","opts":["(a)銘賢 (b)心穎","(a)心穎 (b)銘賢","(a)銘賢 (b)銘軒","(a)銘軒 (b)心穎"],"a":2,"alt":"一位子女耳朵的圖片，須看圖分辨耳垂有沒有耳珠，再對照特徵表判斷是誰。"},"BIO2_T3_007":{"q":"樂欣設置三個裝置：A和B花盆盛載源自同一包泥土的濕土，C盛載乾土；A中所有葉的底和面都塗上凡士林。實驗一目的：了解水是否影響植物生長；實驗二目的：了解空氣是否影響植物生長。(a)每項實驗要探究的變數是甚麼？(b)每項實驗應觀察哪兩個裝置？以下哪一組正確？","opts":["(a)一：水供應，二：空氣供應；(b)一：A和C，二：A和C","(a)一：泥土種類，二：凡士林；(b)一：A和B，二：A和C","(a)一：空氣供應，二：水供應；(b)一：A和B，二：B和C","(a)一：水供應，二：空氣供應；(b)一：B和C，二：A和B"],"a":3},"BIO3_T3_001":{"q":"圖顯示三種動物A、B、C。(a)哪種動物需要冬眠？(b)為甚麼牠需要冬眠？以下哪一組正確？","opts":["(a)動物C；(b)冬天太熱，冬眠可降温","(a)動物B；(b)冬眠可讓牠長得更快","(a)動物A；(b)入冬後沒有食物，冬眠可減少能量消耗","(a)動物B；(b)入冬後沒有食物，冬眠時降低身體溫度，減少呼吸和心跳頻率以減少能量消耗"],"a":3,"alt":"三種動物A、B、C的圖片，須看圖辨認哪一種是需要冬眠的動物。"},"BIO3_T3_002":{"q":"圖1和圖2顯示同一隻貓在兩個不同環境下的眼睛。根據眼睛的差異，圖1和圖2所處的環境有甚麼不同？","opts":["圖1的周圍溫度比圖2高。","圖1的周圍溫度比圖2低。","圖1的周圍光線比圖2強。","圖1的周圍光線比圖2弱。"],"a":2,"alt":"圖1與圖2同一隻貓眼睛瞳孔大小不同的圖片，須看圖比較瞳孔差異判斷光線強弱。"},"BIO3_T3_003":{"q":"當天氣炎熱時，我們會感到口渴並需要多喝水。為甚麼？","opts":["天氣炎熱時身體打開皮膚毛孔，導致大量鹽分和液體流失，因此需要補充水分","炎熱時喉嚨會自動變乾，與身體水分無關","喝水可令皮膚變得更厚，抵擋陽光","炎熱時身體停止排汗，需要喝水降温"],"a":0},"BIO3_T3_004":{"q":"某工廠把大量污水排放到河流。估計河中的魚會發生甚麼事？為甚麼？","opts":["魚會長得更快，因為污水有更多食物","污水可能含有有害物質，會令魚生病或死亡，河中的魚數目減少","魚會變成陸上動物，離開河流","污水不會影響魚的生活"],"a":1},"BIO3_T3_005":{"q":"人們登上約二千公尺的高山時，會感到呼吸較困難、較易氣喘。為甚麼？","opts":["高山溫度太高，汗水堵塞呼吸道","高山上陽光太強，令人呼吸困難","高山空氣較稀薄，氧氣含量較低，身體加快呼吸和心跳輸送更多氧氣，因此覺得呼吸困難和容易氣喘","高山上沒有空氣，人完全不能呼吸"],"a":2},"BIO3_T3_006":{"q":"動物：I.獅子 II.非洲跳鼠 III.北極熊 IV.長頸鹿。(a)以下哪個是沙漠的氣候和環境特徵？A.炎熱多雨、陽光充足 B.氣候寒冷、全年積雪 C.全年濕潤、地勢平坦 D.乾燥少雨、日夜温差大。(b)哪種動物的主要棲息地是沙漠？寫出它一個適應沙漠的生活特徵。以下哪一組正確？","opts":["(a)B；(b)II非洲跳鼠，日間在洞穴冬眠","(a)D；(b)IV長頸鹿，日間藏在洞穴內","(a)A；(b)III北極熊，日間在雪地活動","(a)D；(b)II非洲跳鼠，日間藏在沙漠洞穴內，晚間才出來覓食"],"a":3},"BIO3_T3_007":{"q":"某種海藻生長在海裏，但海水鹽度太高可能無法正常生長。諾文、子軒、詠詩和天欣各設計一個實驗設置（容器有2L海水、2L海水加50克鹽、2L淡水、1L海水、2L淡水加50克鹽等組合，均在陽光照射下）測試「海藻無法在鹽度太高的海水中生長」。誰的實驗設置最適合？","opts":["諾文","子軒","詠詩","天欣"],"a":1,"alt":"四人各自實驗設置圖，顯示每個容器中海水／淡水的容量、加鹽份量及陽光條件，須看圖比較哪個設置只改變鹽度。"},"BIO4_T3_001":{"q":"芳芳建小菜園，蔬菜所需光照：紅蘿蔔—全日照或強烈光照；生菜—半日照；菠菜—半日照。花園C區上午有陽光，下午陽光被屋子遮擋。(a)如在C區種紅蘿蔔，會生長得健康嗎？為甚麼？(b)哪個位置最適合種生菜和菠菜？為甚麼？以下哪一組正確？","opts":["(a)會，C區光照充足；(b)C區，適合全日照","(a)不會，C區只有上午有陽光，下午被遮擋，不能滿足紅蘿蔔全日照需求；(b)C區，光照較少，適合生菜和菠菜半日照需求","(a)不會，C區陽光太強；(b)全日照區域，適合半日照","(a)會，紅蘿蔔只需半日照；(b)C區，適合全日照"],"a":1},"BIO4_T3_002":{"q":"草地生態系統中生物R、S、T、U關係：T數量增加時S減少；U增加時R減少；R減少時U減少但T增加。(a)推測一條連結R、S、T、U的食物鏈。(b)如T數量突然大幅增加，S、R、U數量有何變化？解釋。以下哪一組正確？","opts":["(a)T → S → U → R；(b)S減少，R和U也減少","(a)U → R → T → S；(b)S增加，R和U減少","(a)S → T → R → U；(b)S減少，R和U增加，因T吃S、R吃T、U吃R，食物增加令捕食者增加","(a)S → R → T → U；(b)三者都不變"],"a":2},"BIO4_T3_003":{"q":"張先生果園旁有一片長滿野花的空地，有人建議清除野花讓果園有更大空間。張先生擔心野花除掉果園產量會變少。他的擔憂合理嗎？為甚麼？","opts":["不合理，清除野花會吸引更多傳粉昆蟲","合理，因為野花會吃掉果樹的果實","不合理，野花與果樹產量無關","合理，野花為蜜蜂、蝴蝶等傳粉昆蟲提供食物及棲息環境，清除野花會使昆蟲離開，果樹花朵未能獲得傳粉，產量減少"],"a":3},"BIO4_T3_004":{"q":"熱帶雨林因人類活動受到破壞。(a)哪些人類活動會破壞熱帶雨林生態環境？舉兩個例子。(b)雨林破壞後會對食物鏈中哪些消費者造成嚴重影響？舉兩個例子。以下哪一組正確？","opts":["(a)砍伐樹木、過度狩獵或捕捉野生動物；(b)樹蛙、猴子等居於樹上的動物","(a)砍伐樹木、開採礦物；(b)企鵝、北極熊","(a)建立自然保護區、減少污染；(b)豹、虎","(a)植樹、保護野生動物；(b)樹蛙、猴子"],"a":0},"BIO4_T3_005":{"q":"森林中兩種鳥類M和N需要的食物和棲息環境幾乎完全相同。如牠們能長期一起生活，以下哪項一定是不正確的？","opts":["牠們可能在覓食時間或活動範圍上有細微差異，因而減少競爭。","森林中的食物資源一直非常充足，能同時滿足兩種鳥的需求。","兩種鳥的數量會一直保持不變，不會互相影響。","其中一種鳥類可能會逐漸改變牠需要的食物或棲息環境，與另一種鳥類形成區別。"],"a":2},"BIO4_T3_006":{"q":"池塘裏魚類A和B都以生物X為食物；水草為生物X提供棲息環境，也為池塘生物維持氧氣。生物C被引入並大量吃掉水草。(a)對魚類A和B有何影響？解釋。(b)寫出一個生物之間競爭的例子。以下哪一組正確？","opts":["(a)魚類A和B數量增加，食物和氧氣都增加；(b)A與B爭奪水草","(a)魚類A和B數量減少，因水草減少令生物X棲息地破壞而減少、食物短缺，水中氧氣也下降；(b)魚類A與B爭奪共同且變少的食物","(a)魚類數量不變；(b)生物C與水草競爭陽光","(a)魚類A增加、B減少；(b)A與C爭奪氧氣"],"a":1},"BIO5_T3_001":{"q":"最近天氣炎熱又多雨，居民積極清除居所附近積水，以降低傳染病爆發機會。請説明清除積水能降低傳染病爆發機會的原因。","opts":["積水會吸引老鼠，清除後傳染病消失","積水會直接令人生病，清除後空氣更清新","清除積水能減少蚊子數量，蚊子是登革熱等傳染病的傳播媒介，蚊子減少就能減少疾病傳播，降低爆發風險","清除積水可令天氣變涼，病毒無法生存"],"a":2},"BIO5_T3_002":{"q":"某班一周內許多學生患流感，調查發現：班房門窗長時間關閉；學生有時共用文具；幾位生病學生仍到校上課；大部分學生食用學校營養午餐。哪兩項最可能造成流感快速傳播？説明理據。","opts":["門窗關閉和共用文具，因流感只經接觸傳播","生病學生到校和食用午餐，因午餐受病毒污染","共用文具和食用營養午餐，因流感主要經食物傳播","門窗長時間關閉和生病學生仍到校，因咳嗽噴嚏飛沫傳給同學，不通風令飛沫長時間留在室內，更多同學易受感染"],"a":3},"BIO5_T3_003":{"q":"學文用麪包片、夾子、保鮮袋、筆、洗手液、紙巾設計實驗探究「洗手是否能有效減少手上細菌」。實驗組：1.用洗手液洗手沖淨擦乾；2.用夾子拿麪包片，用已清潔手指觸摸；3.用夾子把麪包片放入保鮮袋密封，標記「已洗手」。(a)寫出對照組步驟。(b)寫出兩個須保持一致的公平測試條件。(c)怎樣根據結果判斷洗手是否有效減少細菌？以下哪一組正確？","opts":["(a)用夾子拿麪包片，用沒有清潔的手指觸摸，再放入保鮮袋密封標記「未洗手」；(b)麪包片大小種類相同，保存環境溫度光照濕度相同；(c)如實驗組麪包細菌斑點比對照組少，便可推論洗手能有效減少手上細菌","(a)不用手指觸摸麪包直接密封；(b)觸摸力度不同、保存日數不同；(c)看麪包顏色","(a)洗手後用夾子觸摸麪包；(b)麪包種類不同、觸摸時間不同；(c)如兩組斑點相同，洗手有效","(a)同樣洗手後觸摸麪包；(b)麪包大小、保存溫度相同；(c)比較細菌斑點"],"a":0},"PS1_T3_001":{"q":"子言把四根不同的金屬棒P、Q、R、S其中一端加熱，測量另一端達到50°C所需的時間。四根金屬棒長度均為50 cm，加熱一端溫度均為100°C；另一端達到50°C所需時間：P 4分鐘、Q 2分鐘、R 8分鐘、S 6分鐘。根據結果，子言想探究以下哪一項？","opts":["金屬棒的長度對導熱速度的影響","不同金屬的導熱能力","加熱時間對金屬棒一端溫度的影響","金屬棒的最高溫度與加熱時間之關係"],"a":1},"PS1_T3_002":{"q":"杏兒把三塊大小、形狀和初始溫度相同的冰塊放在三個地方，記錄完全熔化所需時間：冰箱（5°C）30分鐘、飯廳餐桌上（25°C）10分鐘、陽光照射的窗台上（35°C）5分鐘。(a)影響冰塊熔化速度的主要因素是甚麼？(b)為甚麼放在冰箱裏的冰塊也會在30分鐘內完全熔化？","opts":["(a)放置地點的光暗；(b)冰箱內完全沒有空氣","(a)環境溫度，溫度愈高熔化愈快；(b)冰箱內5°C仍高於0°C冰點，冰塊會慢慢吸收熱量而熔化","(a)冰塊大小；(b)冰箱內的溫度低於0°C，所以冰塊熔化","(a)環境溫度，溫度愈高熔化愈慢；(b)冰塊在冰箱內會放出熱量而熔化"],"a":1},"PS1_T3_003":{"q":"兩輛小車A和B上面各有一塊磁鐵。開始時兩塊磁鐵的N極相對，兩輛小車被固定，距離5 cm。(a)同時放開兩輛小車，它們會怎樣運動？(b)若把小車A上的磁鐵換成大小相同、沒有磁性的鐵塊，再同時放開，兩輛小車又會怎樣運動？","opts":["(a)互相靠近；(b)互相遠離","(a)保持不動；(b)互相遠離","(a)同極相斥，互相遠離；(b)磁鐵吸引鐵塊，互相靠近，最後靠在一起","(a)互相遠離；(b)保持不動，因為鐵塊沒有磁性"],"a":2},"PS1_T3_004":{"q":"老師把三個大小相同的立方體放在桌上，分別由木頭、鋁和塑膠製成，體積相同。芷華認為「既然體積一樣，重量也應該一樣。」(a)她的看法正確嗎？(b)解釋原因。","opts":["(a)不正確；(b)三個立方體由不同物質製成，密度不同，體積相同但重量不同","(a)正確；(b)體積相同，重量必然相同","(a)不正確；(b)三個立方體的體積其實不同","(a)正確；(b)不同物質的密度必然相同"],"a":0},"PS1_T3_005":{"q":"永維把三個形狀與大小完全相同的物體P、Q、R放入一盆水中，結果R浮在水面，P和Q都沉到水底。比較P、Q、R與水的密度，有甚麼關係？","opts":["R的密度比水大；P和Q的密度比水小","三者的密度都比水小","三者的密度都與水相同","R的密度比水小，所以浮在水面；P和Q的密度都比水大，所以沉到水底"],"a":3},"PS1_T3_006":{"q":"安兒分別用金屬杯及陶瓷杯盛載份量和溫度相同的熱茶。兩個杯子厚度相同，都沒有蓋子。經過一段時間後，哪個杯裏的茶會保持較熱？解釋原因。","opts":["陶瓷杯裏的茶較熱，因為金屬是優良熱導體，熱較快透過金屬杯傳導到周圍空氣，茶冷得較快","金屬杯裏的茶較熱，因為金屬能阻止熱散失","兩杯茶溫度相同，因為茶量相同","金屬杯裏的茶較熱，因為金屬會自行產生熱"],"a":0},"PS1_T3_007":{"q":"諾文把相同份量的糖分別加入水量相同、水溫不同的水中，記錄糖完全溶解所需時間：10°C—120秒、25°C—65秒、40°C—35秒、60°C—20秒、80°C—12秒。(a)把糖放入50°C的水中（糖份量及水量相同），估計完全溶解約需多少秒？(b)改用顆粒較大的糖，所需時間會增加還是減少？解釋原因。","opts":["(a)約5秒；(b)減少，因為大顆粒與水接觸面積較大","(a)約60秒；(b)增加，因為大顆粒與水接觸面積較小","(a)21至34秒之間；(b)減少，因為顆粒較大，溶解變快","(a)21至34秒之間；(b)增加，因為顆粒較大，與水接觸的表面積減少，溶解變慢"],"a":3},"PS2_T3_001":{"q":"舞台中央掛着一塊布，在黑暗禮堂中依次打開不同顏色的燈，布看起來的顏色：白光—藍色、紅光—黑色、藍光—亮藍色、綠光—黑色。(a)布本身最可能是甚麼顏色？解釋推論。(b)只開黃光時，布的顏色會與白光下相同嗎？(c)怎樣判斷布的「真正顏色」？","opts":["(a)藍色，因為在白光和藍光下都呈藍色，在紅光和綠光下不能反射光而呈黑色；(b)不相同；(c)把布放在自然陽光或白光燈下觀察","(a)紅色，因為在紅光下呈黑色；(b)相同；(c)只在紅光下觀察","(a)綠色，因為在綠光下呈黑色；(b)不相同；(c)只在綠光下觀察","(a)黑色，因為在紅光和綠光下呈黑色；(b)相同；(c)在黑暗中觀察"],"a":0},"PS2_T3_002":{"q":"海兒敲了一下鼓，發現鼓聲一開始很大聲，然後慢慢變小，最後完全聽不到。她認為這是「鼓聲在空氣中傳播得愈來愈慢」。你認同嗎？為甚麼？","opts":["認同，因為聲音傳播速度會隨時間減慢至零。","認同，因為鼓聲變小代表傳播速度變慢。","不認同，因為鼓聲會在空氣中愈傳愈快。","不認同。鼓聲變小是因為鼓面的振動逐漸減弱；聲音由振動產生，振動減弱，聲音也會慢慢消失。"],"a":3},"PS2_T3_003":{"q":"志華把燈泡A和燈泡B連接在同一顆電池上，兩個燈泡各在獨立的支路中，兩者都亮着。(a)如果燈泡A壞掉了，燈泡B會熄滅嗎？(b)解釋原因。","opts":["(a)會；(b)兩個燈泡在同一條串聯電路中","(a)不會；(b)即使燈泡A壞掉，電線把燈泡B連接乾電池及開關仍組成閉合電路，燈泡B仍會亮着","(a)不會；(b)燈泡B會自行產生電能","(a)會；(b)電池會因燈泡A壞掉而立即耗盡"],"a":1},"PS2_T3_004":{"q":"琳琳設立裝置：屏幕在左邊，開啟的手電筒在右邊，膠水杯可放在屏幕與手電筒之間的位置P、Q、R、S（由最接近屏幕至最接近手電筒依次為P、Q、R、S），量度膠水杯在屏幕上形成的影子高度。(a)膠水杯移到哪個位置，影子最高？(b)解釋原因。","opts":["(a)P；(b)物體愈接近屏幕，影子愈大","(a)Q；(b)物體在中間位置時影子最大","(a)R；(b)物體愈接近光源，影子愈小","(a)S；(b)物體愈接近光源，形成的影子愈大，S最接近手電筒，所以影子最高"],"a":3},"PS2_T3_005":{"q":"少軒探究長方體金屬塊厚度與傳熱效能的關係：三塊材質相同、底面積相同但厚度不同的金屬塊P、Q、R放在電熱板上加熱，用溫度感測器測量頂端3分鐘後的溫度變化。結果：P厚1 cm、頂端上升22°C；Q厚3 cm、上升14°C；R厚5 cm、上升7°C。(a)測量的項目和改變的變項是甚麼？(b)寫出兩個必須保持相同的條件。(c)寫出推論並解釋。","opts":["(a)測量：金屬塊頂端3分鐘後上升的溫度；改變：金屬塊厚度。(b)金屬塊材質、底面積（或電熱板強度、加熱時間、初始溫度）。(c)金屬塊愈厚，頂端在相同時間內溫度上升愈少，因為厚度影響熱傳導到頂端的速度，愈厚熱愈慢傳到頂端。","(a)測量：金屬塊厚度；改變：頂端上升溫度。(b)厚度、頂端溫度。(c)金屬塊愈厚，頂端溫度上升愈多。","(a)測量：電熱板溫度；改變：金屬塊材質。(b)厚度、加熱時間。(c)厚度與傳熱無關。","(a)測量：金屬塊頂端上升溫度；改變：底面積。(b)材質、厚度。(c)金屬塊愈厚，熱愈快傳到頂端。"],"a":0},"PS3_T3_001":{"q":"子樂有天秤、標準100克砝碼，及三個大小相同但材料不同的金屬塊A、B、C。三次測量結果：A一端比100克砝碼一端低；B一端比A一端低；C一端比100克砝碼一端高。(a)把A、B、C由重到輕排列。(b)新金屬塊D比A重、比B輕，怎樣證明D的重量在A與B之間？","opts":["(a)A＞B＞C；(b)只把D與100克砝碼比較一次","(a)B＞C＞A；(b)把D、A、B同時放在天秤同一端比較","(a)C＞A＞B；(b)只把D與C比較一次","(a)B＞A＞C；(b)先把D與A放在天秤兩端，找出D比A重；再把D與B放在天秤兩端，找出D比B輕，由此確認D介於A與B之間"],"a":3},"PS3_T3_002":{"q":"可怡把一個裝有水的杯、100克砝碼及金屬塊A放在天秤上，天秤處於平衡狀態。其後她把砝碼放入杯中的水裏，水並沒有溢出。這時天秤的狀態會有甚麼變化？解釋原因。","opts":["砝碼一邊會下沉，因為砝碼進入水中後重量增加。","放杯的一邊會上升，因為水的浮力使砝碼重量消失。","天秤仍然保持平衡，因為砝碼對水的向下作用力傳遞到天秤，兩邊重量都沒有變化。","天秤會不停搖擺，因為砝碼在水中浮動。"],"a":2},"PS3_T3_003":{"q":"子暉和恩恩在拔河。起初繩子慢慢向子暉的方向移動，後來恩恩加大拉力，使繩子停止移動。以下哪個說法最能解釋繩子停止移動的原因？","opts":["恩恩一直用的力比子暉的大。","子暉的拉力剛好與恩恩的一樣大。","繩子的重量變輕了，所以停止移動。","子暉完全停止用力。"],"a":1},"PS3_T3_004":{"q":"研究人員測試空投救災物資設計：物資包包含降落傘及一箱糧食盒，降落傘打開後正以穩定速度向下降落。(a)作用於物資包的主要作用力是甚麼？(b)在糧食盒重量不變下，提出一個改善降落傘設計的方法，以減低着地時摔爛的可能性。(c)解釋該方法怎樣減低摔爛的可能性。","opts":["(a)重力向下、空氣阻力向上；(b)使用較大或較寬的降落傘（或多加一個降落傘）；(c)增加空氣阻力，減慢着地速度，使撞擊力較小，不易摔爛","(a)重力向上、空氣阻力向下；(b)使用較小的降落傘；(c)減少空氣阻力，加快着地速度","(a)只有重力，沒有空氣阻力；(b)把降落傘完全收起；(c)糧食盒會更快着地而不會摔爛","(a)重力向下、空氣阻力向上；(b)使用較窄的降落傘；(c)增加空氣阻力，減慢着地速度"],"a":0},"ES1_T3_001":{"q":"根據以下三個環境條件，把它們按「最適合」至「最不適合」種植農作物的次序排列：1. 貧瘠土壤但陽光良好；2. 地勢低窪且容易積水；3. 土壤肥沃、陽光充足、排水良好。","opts":["1，3，2","3，2，1","2，1，3","3，1，2"],"a":3},"ES1_T3_002":{"q":"詠思把土壤放入透明密封的玻璃瓶，並放在陽光下 4 個小時。(a) 以下三種情況中，推測哪種最有機會發生？A. 土壤變黃 B. 玻璃瓶內壁有小水珠 C. 玻璃瓶內壁有氣泡 (b) 試解釋你的答案。","opts":["(a) A；(b) 陽光把土壤曬成黃色。","(a) B；(b) 陽光使瓶內溫度上升，土壤中的水分蒸發成水蒸氣，水蒸氣遇到較冷的玻璃內壁變成小水珠。","(a) C；(b) 土壤中的水分在陽光下變成氣泡，附在玻璃內壁。","(a) B；(b) 玻璃瓶內壁的小水珠是從瓶外滲入的雨水。"],"a":1},"ES1_T3_003":{"q":"圖中顯示一條河流，它流經的土地一帶有多層土壤和沉積物，旁邊是耕地。(a) 寫出這片土地適合耕作的一個原因。(b) 寫出這片土地不適合耕作的一個原因。","opts":["(a) 土壤肥沃；(b) 可能會發生洪水","(a) 土壤貧瘠；(b) 可能會發生洪水","(a) 土壤肥沃；(b) 河水永遠不會氾濫","(a) 沒有水源灌溉；(b) 土壤會過於乾燥，永遠不會潮濕"],"a":0},"ES1_T3_004":{"q":"有兩塊石頭 A 和 B。石頭 A 的硬度比石頭 B 高。用同樣的硬鋼在兩塊石頭上各搓磨兩分鐘。(a) 推測哪塊石頭會較容易磨成細小的碎屑。(b) 試解釋原因。","opts":["(a) 石頭 A；(b) 石頭 A 的硬度較高，結構較鬆散，較容易被硬鋼磨損。","(a) 石頭 B；(b) 石頭 B 的硬度較高，較容易被硬鋼磨成細小的碎屑。","(a) 石頭 B；(b) 石頭 B 的硬度較低，結構較鬆散，較容易被硬鋼磨損，並磨成細小的碎屑。","(a) 兩塊石頭一樣容易；(b) 硬度高低與磨損程度無關。"],"a":2},"ES1_T3_005":{"q":"(a) 把以下三種土壤按顆粒的大小由小至大排列：壤土、沙土、黏土。(b) 君陶的植物需要生長在肥沃的土壤，但根部不能積水。你認為君陶應該選擇以上哪種土壤來栽種他的植物？","opts":["(a) 沙土，壤土，黏土；(b) 壤土","(a) 黏土，壤土，沙土；(b) 黏土","(a) 黏土，沙土，壤土；(b) 壤土","(a) 黏土，壤土，沙土；(b) 壤土"],"a":3},"ES2_T3_001":{"q":"下表顯示四個城市昨天的天氣情況。城市 P：有雲，最低 23°C，最高 29°C；城市 Q：無雲，最低 17°C，最高 22°C；城市 R：有雲，最低 -9°C，最高 -1°C；城市 S：無雲，最低 -12°C，最高 -5°C。以下哪個城市昨天最有可能降雪？","opts":["城市P","城市Q","城市R","城市S"],"a":2},"ES2_T3_002":{"q":"從冰箱拿出一瓶冷藏的汽水，放在室温下，瓶子外面會有水水點產生，請解釋這些水水點是怎麼來的。","opts":["汽水從瓶內滲出到瓶子表面，形成水水點。","汽水瓶的表面溫度低於周圍空氣的溫度，當空氣中的水蒸氣接觸到瓶身時，遇冷後凝結成水水點，附着在瓶子表面上。","瓶子表面的玻璃遇冷後融化成水水點。","空氣中的氧氣遇冷後凝結成水水點，附着在瓶子表面上。"],"a":1},"ES2_T3_003":{"q":"某座山的山頂仍覆蓋着積雪，而山腳較低的地方的雪已融化。請解釋原因。","opts":["山頂氣温較高，而山腳較低的地方氣温較低。","山腳較低的地方空氣較寒冷，所以雪先融化。","山頂氣温較低，而山腳較低的地方氣温較高。","山頂的積雪受到陽光直射，所以比山腳更難融化。"],"a":2},"ES2_T3_004":{"q":"下圖顯示城市 A 去年各月的平均溫度（攝氏），橫軸為一月至十二月，縱軸為 0 至 30°C。(a) 根據上圖，推測城市 A 是位於哪個半球？北半球／南半球。(b) 考慮城市 A 去年 3 月 15 日、6 月 15 日、12 月 15 日的日照時間，按日照時間由最短至最長排列。","opts":["(a) 北半球；(b) 12 月 15 日（最短），3 月 15 日，6 月 15 日（最長）","(a) 南半球；(b) 6 月 15 日（最短），3 月 15 日，12 月 15 日（最長）","(a) 南半球；(b) 12 月 15 日（最短），3 月 15 日，6 月 15 日（最長）","(a) 北半球；(b) 6 月 15 日（最短），3 月 15 日，12 月 15 日（最長）"],"a":1,"alt":"折線圖：橫軸為一月至十二月，縱軸為平均溫度（攝氏，0、10、20、30），顯示城市 A 去年各月的平均溫度變化。"},"ES2_T3_005":{"q":"某城市的四個地點各設置了一個相同款式的風速計，用以量度當地的風速。以下是四個風速計剛錄得的數據：地點 A 每分鐘轉了 133 個圈；地點 B 轉了 95 個圈；地點 C 轉了 192 個圈；地點 D 轉了 156 個圈。請根據風速計的轉速，由風力最弱至最強，排列四個地點的次序。","opts":["A，B，D，C","B，A，C，D","C，D，A，B","B，A，D，C"],"a":3},"ES3_T3_001":{"q":"太陽比月亮大很多，但從地球上看，它們的大小似乎差不多。試解釋原因。","opts":["太陽離地球很近，月亮離地球非常遙遠，因此看起來大小相似。","太陽和月亮與地球的距離相同，因此看起來大小相似。","太陽離地球非常遙遠，月亮離地球很近，因此看起來大小相似。","太陽本身會縮小，月亮本身會放大，因此看起來大小相似。"],"a":2},"ES3_T3_002":{"q":"小芳想在家裏的陽台曬衣服。她家有三個方向的陽台：朝向東、朝向南、朝向西。如果她在早上九時曬衣服，哪個陽台最合適？為甚麼？","opts":["朝向西的陽台。早上太陽從西邊升起，朝向西的陽台比其他方向的陽台有更充沛的陽光。","朝向東的陽台。早上太陽從東邊升起，朝向東的陽台比其他方向的陽台有更充沛的陽光。","朝向南的陽台。早上太陽從南邊升起，朝向南的陽台比其他方向的陽台有更充沛的陽光。","朝向東的陽台。早上太陽從西邊升起，朝向東的陽台比其他方向的陽台有更充沛的陽光。"],"a":1},"ES3_T3_003":{"q":"農曆初一，太陽照射着月球的背面，所以我們看不見月球。試描述當時太陽、地球和月球三者的相對位置。","opts":["地球位於太陽和月球之間。","太陽位於地球和月球之間。","月球位於太陽和地球之間。","太陽、地球和月球三者不在同一直線上，月球在地球的側面。"],"a":2},"MOCK_BIO_T3_001":{"q":"圖中顯示三位學生的上學方式，其中方式A為乘汽車、方式B為步行。(a)哪種上學方式對環境的影響較小？(b)解釋你的答案。","opts":["(a)方式A；(b)汽車速度快，排放廢氣的時間較短","(a)方式B；(b)汽車行駛時或會排放廢氣，影響環境，步行則不會","(a)方式A；(b)步行會令學生疲倦，影響環境","(a)兩者相同；(b)汽車和步行都不會排放廢氣"],"a":1,"alt":"三位學生上學方式圖，方式A為乘汽車，方式B為步行。"},"MOCK_BIO_T3_002":{"q":"在一個生態系統中，田鼠吃穀物、蛇只吃田鼠、鷹捕食蛇和田鼠。(a)如果農民使用大量農藥導致田鼠數量急劇減少，短期內哪種生物的生存受到的威脅最大？(b)解釋你的答案。","opts":["(a)鷹；(b)鷹只吃田鼠，沒有其他食物來源","(a)穀物；(b)田鼠減少，穀物便沒有食物","(a)蛇；(b)因為蛇只吃田鼠，田鼠數量減少，蛇便沒有其他食物來源；而鷹除了田鼠還能捕食蛇，在短期內的生存危機較蛇小","(a)蛇；(b)蛇會被農藥直接殺死，鷹不會受影響"],"a":2},"MOCK_BIO_T3_003":{"q":"小敏探究「溫度對綠豆萌發速度的影響」：三個相同杯子各放一張沾濕紙巾和5顆大小相同的綠豆，杯A放冰箱（約4°C）、杯B放櫥櫃（約25°C）、杯C放加熱墊（約35°C）。(a)為確保公平測試，除了溫度，還須保持哪些條件相同？（答案可多於一個）放置的地點、觀察的時間、沾濕紙巾的水量、紙巾的物料、摺疊紙巾的方式、綠豆的大小。(b)為甚麼只能改變「溫度」，其他條件都要保持相同？","opts":["(a)放置的地點、觀察的時間；(b)令實驗在同一地點進行較方便","(a)觀察的時間、沾濕紙巾的水量、紙巾的物料、摺疊紙巾的方式、綠豆的大小；(b)為了進行公平測試，以確定綠豆萌發的速度是完全由「溫度」這個因素影響；如果其他條件不同，便可能會影響綠豆萌發速度，導致結果不可靠","(a)觀察的時間、綠豆的大小；(b)其他條件不會影響萌發速度","(a)放置的地點、沾濕紙巾的水量、紙巾的物料；(b)為了令三杯綠豆同時萌發"],"a":1},"MOCK_PS_T3_001":{"q":"子欣利用一個量筒、適量水、一塊石塊和一根繩子證明「固體佔有空間」。步驟：A.用繩子把石塊綁好。B.把石塊慢慢放入量筒中的水中，直至完全浸沒而沒有水溢出。C.觀察量筒內水位的變化，記錄水位讀數。D.把適量的水倒入量筒，並記錄水位讀數。(a)哪個步驟次序最合理？(b)步驟C水位讀數大於步驟D，以下哪個描述正確？i.水位上升是因為石塊受到浮力作用。ii.水位上升的變化，證明石塊佔有空間。iii.如改用重量相同但體積較小的物體，水位上升的高度會相同。","opts":["(a)D → C → B → A；(b)水位上升是因為石塊受到浮力作用","(a)D → A → B → C；(b)水位上升的變化，證明石塊佔有空間","(a)C → A → D → B；(b)改用重量相同但體積較小的物體，水位上升高度會相同","(a)D → B → C → A；(b)水位上升的變化，證明石塊佔有空間"],"a":1},"MOCK_PS_T3_002":{"q":"晚上完全沒有街燈的街道上，司機只能依靠汽車車頭燈判斷路面情況。M身穿全黑服裝，沒有佩戴任何反光設備；N身穿深色服裝，佩戴了標準反光條。(a)司機較容易看到哪位騎單車人士？(b)根據「光的反射」原理，解釋你的答案。","opts":["(a)M；(b)全黑服裝能反射最多車頭燈光線","(a)N；(b)N的服裝佩戴了標準反光條，可把汽車車頭燈射出的光線反射到司機的眼睛","(a)M；(b)沒有反光設備令光線直達司機眼睛","(a)兩者相同；(b)深色服裝與全黑服裝反射光線的能力相同"],"a":1},"MOCK_PS_T3_003":{"q":"一套磁浮火車玩具，火車底部和軌道頂部都裝有磁鐵。(a)磁浮火車放到軌道上時會「浮」起來，為甚麼？(b)在火車頂上逐一放上紙夾，當紙夾增加至8個時火車便不能再浮起，主要原因是甚麼？A.紙夾阻擋磁力，使磁力消失。B.放上紙夾後，火車所受的重力大於磁鐵作用於火車的向上排斥力。C.紙夾改變磁場方向，使排斥力轉為吸引力。D.紙夾吸收磁力，使磁鐵失去作用。","opts":["(a)火車與軌道磁鐵磁極相反，互相吸引；(b)紙夾阻擋磁力，使磁力消失","(a)火車底部的磁鐵與軌道頂部的磁鐵磁極相同，互相排斥，排斥力把火車向上推，使它「浮」在軌道上；(b)放上紙夾後，火車所受的重力大於磁鐵作用於火車的向上排斥力","(a)磁鐵吸引軌道，把火車拉起；(b)紙夾改變磁場方向，使排斥力轉為吸引力","(a)火車很輕，空氣把它托起；(b)紙夾吸收磁力，使磁鐵失去作用"],"a":1},"MOCK_ES_T3_001":{"q":"地區A靠近海洋、降雨量少，主要依靠海水淡化供應日常用水；地區B位於內陸，有河流和湖泊，直接使用淡水。近年兩地都出現水資源不足。(a)地球有很多水，為甚麼仍有地區會出現水資源不足？(b)選出其中一個地區，寫出該地區在控制供水量時會遇到的供水問題。","opts":["(a)地球上的水正不斷消失；(b)地區A海水會乾涸，無法淡化","(a)因為地球上大部分的水是海水，不能直接使用，人們能用的淡水很少，而且分佈不平均；(b)地區A海水淡化須用上很多能源，如果用水太多，可能花費高昂或能源不足，導致供水不夠（地區B河水和湖水有限，如果用水太多，水位會下降或乾涸，導致供水不穩，甚至短缺）","(a)淡水太多但被海水污染；(b)地區B河流太多，無法控制水位上升","(a)人們只使用海水，不使用淡水；(b)地區A降雨量少，所以海水不足"],"a":1}};
+
+var DEFAULT_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyJU6NDKh-H_qcaPm6YVUyGSg_P8ptLujfpF1lCJ2I_8Hs5KpjoYcm6no7ZalmVgYza/exec";
+var LETTERS = ["A", "B", "C", "D"];
+var SESSION_KEY = "timss_v2_teacher_session";
+
+var teacherState = {
+  execUrl: "",
+  password: "",
+  selectedClass: "ALL",
+  report: null,
+  showAllKillers: false,
+  trackFilter: "all",
+  aiCooldownTimer: null
+};
+
+function $(id){ return document.getElementById(id); }
+
+function isValidExecUrl(url){
+  return typeof url === "string" && /^https:\/\/script\.google\.com\/.+\/exec(\?.*)?$/.test(url.trim());
+}
+
+function getInitialExecUrl(){
+  try{
+    var q = new URLSearchParams(location.search).get("sheet");
+    if(q && isValidExecUrl(q)){
+      localStorage.setItem("timssExecUrl_v2", q);
+      return q;
+    }
+    var saved = localStorage.getItem("timssExecUrl_v2");
+    if(saved && isValidExecUrl(saved)) return saved;
+  }catch(e){}
+  return isValidExecUrl(DEFAULT_APPS_SCRIPT_URL) ? DEFAULT_APPS_SCRIPT_URL : "";
+}
+
+function apiPost(payload){
+  if(!isValidExecUrl(teacherState.execUrl)){
+    return Promise.reject(new Error("尚未設定有效的 Apps Script /exec 連結。"));
+  }
+  return fetch(teacherState.execUrl, {
+    method: "POST",
+    redirect: "follow",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify(payload)
+  }).then(function(res){
+    return res.text().then(function(text){
+      try { return JSON.parse(text); }
+      catch(e){ throw new Error("伺服器回傳格式異常（HTTP " + res.status + "），請確認已部署最新版 Code.gs。"); }
+    });
+  });
+}
+
+function showError(id, msg){
+  var el = $(id);
+  if(!msg){ el.textContent = ""; el.classList.remove("show"); }
+  else { el.textContent = msg; el.classList.add("show"); }
+}
+
+function saveTeacherSession(){
+  try{
+    if(teacherState.execUrl && teacherState.password){
+      sessionStorage.setItem(SESSION_KEY, JSON.stringify({
+        execUrl: teacherState.execUrl,
+        password: teacherState.password,
+        selectedClass: teacherState.selectedClass
+      }));
+    } else {
+      sessionStorage.removeItem(SESSION_KEY);
+    }
+  }catch(e){}
+}
+
+function restoreTeacherSession(){
+  try{
+    var raw = sessionStorage.getItem(SESSION_KEY);
+    if(!raw) return false;
+    var parsed = JSON.parse(raw);
+    if(parsed && isValidExecUrl(parsed.execUrl) && parsed.password){
+      teacherState.execUrl = parsed.execUrl;
+      teacherState.password = parsed.password;
+      teacherState.selectedClass = parsed.selectedClass || "ALL";
+      return true;
+    }
+  }catch(e){}
+  return false;
+}
+
+// ============================================================
+// 登入與讀取報告
+// ============================================================
+function loadReport(targetClass, isFromLogin){
+  var cls = targetClass || teacherState.selectedClass || "ALL";
+  showError("dash-err", "");
+  if(isFromLogin) showError("login-err", "");
+
+  var loginBtn = $("btn-login");
+  var refreshBtn = $("btn-refresh");
+  if(isFromLogin){
+    loginBtn.disabled = true;
+    loginBtn.textContent = "⏳ 正在驗證並聚合數據…";
+  } else {
+    refreshBtn.disabled = true;
+    refreshBtn.textContent = "⏳ 載入中…";
+  }
+
+  return apiPost({
+    action: "get_teacher_report",
+    teacher_password: teacherState.password,
+    "class": cls
+  }).then(function(res){
+    if(!res || !res.ok){
+      var errMsg = (res && res.message) || "無法讀取報告，請檢查密碼與連線。";
+      if(isFromLogin){
+        showError("login-err", errMsg);
+      } else {
+        showError("dash-err", errMsg);
+      }
+      if(res && (res.error === "TEACHER_AUTH_FAILED" || res.error === "TEACHER_PASSWORD_NOT_CONFIGURED")){
+        teacherState.password = "";
+        saveTeacherSession();
+        $("dashboard-screen").classList.add("hidden");
+        $("login-screen").classList.remove("hidden");
+      }
+      return;
+    }
+
+    teacherState.selectedClass = res.overview.class_filter || "ALL";
+    teacherState.report = res;
+    teacherState.showAllKillers = false;
+    try{ localStorage.setItem("timssExecUrl_v2", teacherState.execUrl); }catch(e){}
+    saveTeacherSession();
+
+    $("login-screen").classList.add("hidden");
+    $("dashboard-screen").classList.remove("hidden");
+    renderDashboard(res);
+  }).catch(function(err){
+    var m = "⚠️ 連線失敗：" + err.message;
+    if(isFromLogin) showError("login-err", m);
+    else showError("dash-err", m);
+  }).finally(function(){
+    if(isFromLogin){
+      loginBtn.disabled = false;
+      loginBtn.textContent = "🔓 驗證並載入補底分析報告";
+    } else {
+      refreshBtn.disabled = false;
+      refreshBtn.textContent = "🔄 重新整理";
+    }
+  });
+}
+
+function handleLogin(){
+  var url = $("in-exec").value.trim();
+  var pw = $("in-pw").value.trim();
+  if(!isValidExecUrl(url)){
+    showError("login-err", "請貼上正確的 Apps Script /exec 連結（以 https://script.google.com/.../exec 結尾）。");
+    $("in-exec").focus();
+    return;
+  }
+  if(!pw){
+    showError("login-err", "請輸入老師密碼。");
+    $("in-pw").focus();
+    return;
+  }
+  teacherState.execUrl = url;
+  teacherState.password = pw;
+  loadReport("ALL", true);
+}
+
+function handleLogout(){
+  teacherState.password = "";
+  teacherState.report = null;
+  saveTeacherSession();
+  $("in-pw").value = "";
+  $("dashboard-screen").classList.add("hidden");
+  $("login-screen").classList.remove("hidden");
+}
+
+// ============================================================
+// 儀表板四大核心模塊渲染
+// ============================================================
+function renderDashboard(report){
+  var ov = report.overview || {};
+  var classLabel = ov.class_filter === "ALL" ? "全部班別 (ALL)" : (ov.class_filter + " 班");
+
+  $("meta-class").textContent = "班別：" + classLabel;
+  $("meta-week").textContent = "週次：" + (ov.week_key || "—");
+  $("meta-generated").textContent = "更新：" + (report.generated_at ? report.generated_at.slice(0, 16).replace("T", " ") : "—");
+
+  // 班別選單
+  var sel = $("class-select");
+  sel.innerHTML = "";
+  var optAll = document.createElement("option");
+  optAll.value = "ALL";
+  optAll.textContent = "全部班別 (ALL)";
+  sel.appendChild(optAll);
+  (ov.available_classes || []).forEach(function(c){
+    var o = document.createElement("option");
+    o.value = c;
+    o.textContent = c + " 班";
+    sel.appendChild(o);
+  });
+  sel.value = ov.class_filter || "ALL";
+
+  // KPI
+  $("kpi-students").textContent = (ov.active_students || 0) + " / " + (ov.total_students || 0);
+  $("kpi-inactive").textContent = "尚未開始：" + (ov.inactive_students_count || 0) + " 人";
+  $("kpi-records").textContent = String(ov.total_records || 0);
+  $("kpi-avg").textContent = (ov.average_accuracy || 0) + "%";
+  $("kpi-avg-score").textContent = "平均得分 " + (ov.average_score || 0) + " 分";
+  $("kpi-boss").textContent = (ov.weekly_boss_defeated_count || 0) + " 人";
+  $("kpi-boss-rate").textContent = "班級通關率 " + (ov.weekly_boss_defeated_rate || 0) + "%";
+
+  // 各程度摘要
+  var lvlStrip = $("level-strip");
+  lvlStrip.innerHTML = "";
+  var levels = report.level_summary || [];
+  if(!levels.length){
+    lvlStrip.innerHTML = '<span class="muted-note" style="margin:0">暫無測驗提交紀錄。</span>';
+  } else {
+    levels.forEach(function(ls){
+      var chip = document.createElement("div");
+      chip.className = "level-chip";
+      chip.textContent = ls.level + "：" + ls.attempts + " 次 · 平均 " + ls.avg_score + " 分（" + ls.avg_accuracy + "%）";
+      lvlStrip.appendChild(chip);
+    });
+  }
+
+  renderHeatmap(report.topic_heatmap || []);
+  renderKillers(report.killer_questions || []);
+  renderWeakGroups(report.weak_groups || []);
+  renderTrackingTable(report.student_tracking || []);
+  renderArchives(report.recent_archives || []);
+}
+
+function renderHeatmap(items){
+  var box = $("heatmap-grid");
+  box.innerHTML = "";
+  if(!items.length){
+    box.innerHTML = '<p class="muted-note">該班暫無足夠答題數據可計算單元熱力圖。</p>';
+    return;
+  }
+  items.forEach(function(t){
+    var status = t.status || (t.accuracy < 60 ? "red" : (t.accuracy < 80 ? "yellow" : "green"));
+    var badgeTxt = status === "red" ? "🔴 紅燈" : (status === "yellow" ? "🟡 黃燈" : "🟢 綠燈");
+
+    var cell = document.createElement("div");
+    cell.className = "hm-cell " + status;
+
+    var top = document.createElement("div");
+    top.className = "hm-top";
+    var titleWrap = document.createElement("div");
+    var nameEl = document.createElement("div");
+    nameEl.className = "hm-name";
+    nameEl.textContent = t.name;
+    var codeEl = document.createElement("div");
+    codeEl.className = "hm-code";
+    codeEl.textContent = t.topic;
+    titleWrap.appendChild(nameEl);
+    titleWrap.appendChild(codeEl);
+
+    var badge = document.createElement("span");
+    badge.className = "badge " + status;
+    badge.textContent = badgeTxt + " " + t.accuracy + "%";
+
+    top.appendChild(titleWrap);
+    top.appendChild(badge);
+
+    var barBg = document.createElement("div");
+    barBg.className = "hm-bar-bg";
+    var barFill = document.createElement("div");
+    barFill.className = "hm-bar-fill " + status;
+    barFill.style.width = Math.max(4, Math.min(100, Number(t.accuracy) || 0)) + "%";
+    barBg.appendChild(barFill);
+
+    var meta = document.createElement("div");
+    meta.className = "hm-meta";
+    meta.textContent = "答錯 " + t.wrong_count + " 題 ／ 推算作答基數約 " + t.estimated_total + " 題";
+
+    cell.appendChild(top);
+    cell.appendChild(barBg);
+    cell.appendChild(meta);
+    box.appendChild(cell);
+  });
+}
+
+function renderKillers(items){
+  var box = $("killer-list");
+  var toggleBtn = $("btn-toggle-killers");
+  box.innerHTML = "";
+
+  if(!items.length){
+    box.innerHTML = '<p class="muted-note">該班暫無錯題紀錄。</p>';
+    toggleBtn.classList.add("hidden");
+    return;
+  }
+
+  var showCount = teacherState.showAllKillers ? items.length : Math.min(5, items.length);
+  if(items.length > 5){
+    toggleBtn.classList.remove("hidden");
+    toggleBtn.textContent = teacherState.showAllKillers
+      ? "收起至前 5 條殺手題"
+      : ("展開全部前 " + items.length + " 條殺手題");
+  } else {
+    toggleBtn.classList.add("hidden");
+  }
+
+  for(var i = 0; i < showCount; i++){
+    var kq = items[i];
+    var qMeta = QUESTION_INDEX[kq.id] || null;
+
+    var card = document.createElement("div");
+    card.className = "killer-card";
+
+    var head = document.createElement("div");
+    head.className = "killer-head";
+
+    var left = document.createElement("div");
+    left.style.display = "flex";
+    left.style.gap = "8px";
+    left.style.alignItems = "center";
+    left.style.flexWrap = "wrap";
+
+    var rank = document.createElement("span");
+    rank.className = "killer-rank";
+    rank.textContent = "殺手題 #" + (i + 1);
+    var idBadge = document.createElement("span");
+    idBadge.className = "badge gray";
+    idBadge.textContent = kq.id;
+    var topicBadge = document.createElement("span");
+    topicBadge.className = "badge blue";
+    topicBadge.textContent = kq.topic_name + " (" + kq.topic + ")";
+    left.appendChild(rank);
+    left.appendChild(idBadge);
+    left.appendChild(topicBadge);
+
+    var countBadge = document.createElement("span");
+    countBadge.className = "badge red";
+    countBadge.textContent = "累計答錯 " + kq.wrong_count + " 次（" + kq.unique_students_count + " 位學生）";
+
+    head.appendChild(left);
+    head.appendChild(countBadge);
+    card.appendChild(head);
+
+    var qEl = document.createElement("p");
+    qEl.className = "killer-q";
+    qEl.textContent = qMeta ? qMeta.q : ("（題庫索引未找到題號 " + kq.id + " 的題目文字）");
+    card.appendChild(qEl);
+
+    if(qMeta && qMeta.alt){
+      var altEl = document.createElement("p");
+      altEl.className = "killer-alt";
+      altEl.textContent = "🖼️ 圖片說明：" + qMeta.alt;
+      card.appendChild(altEl);
+    }
+
+    // 正確答案 vs 最高頻干擾項
+    if(qMeta || kq.top_distractor){
+      var ansGrid = document.createElement("div");
+      ansGrid.className = "killer-answers";
+
+      if(qMeta && Array.isArray(qMeta.opts)){
+        var corBox = document.createElement("div");
+        corBox.className = "ans-box correct";
+        var corLetter = LETTERS[qMeta.a] || "";
+        corBox.textContent = "✓ 正確答案（" + corLetter + "）：" + (qMeta.opts[qMeta.a] || "");
+        ansGrid.appendChild(corBox);
+      }
+
+      if(kq.top_distractor){
+        var td = kq.top_distractor;
+        var distText = (qMeta && qMeta.opts && td.choice_index !== null && qMeta.opts[td.choice_index])
+          ? qMeta.opts[td.choice_index]
+          : "";
+        var disBox = document.createElement("div");
+        disBox.className = "ans-box distractor";
+        disBox.textContent = "✗ 最高頻誤選干擾項（" + td.choice_letter + " · " + td.percentage + "%）" + (distText ? "：" + distText : "");
+        ansGrid.appendChild(disBox);
+      }
+      card.appendChild(ansGrid);
+    }
+
+    // 各誤選選項分佈條
+    var distWrap = document.createElement("div");
+    distWrap.className = "dist-bars";
+    (kq.choice_distribution || []).forEach(function(d, idx){
+      var row = document.createElement("div");
+      row.className = "dist-row";
+      var fullOpt = (qMeta && qMeta.opts && d.choice_index !== null && qMeta.opts[d.choice_index])
+        ? qMeta.opts[d.choice_index]
+        : "";
+      var shortOpt = fullOpt ? (fullOpt.length > 16 ? fullOpt.slice(0, 16) + "…" : fullOpt) : "";
+      var lbl = document.createElement("div");
+      lbl.textContent = "選項 " + d.choice_letter + (shortOpt ? "（" + shortOpt + "）" : "");
+      if(fullOpt) lbl.title = fullOpt;
+
+      var track = document.createElement("div");
+      track.className = "dist-track";
+      var fill = document.createElement("div");
+      fill.className = "dist-fill" + (idx > 0 ? " secondary" : "");
+      fill.style.width = Math.max(4, Math.min(100, d.percentage)) + "%";
+      track.appendChild(fill);
+
+      var val = document.createElement("div");
+      val.style.textAlign = "right";
+      val.textContent = d.count + " 次 (" + d.percentage + "%)";
+
+      row.appendChild(lbl);
+      row.appendChild(track);
+      row.appendChild(val);
+      distWrap.appendChild(row);
+    });
+    card.appendChild(distWrap);
+
+    var stuLine = document.createElement("div");
+    stuLine.className = "killer-students";
+    stuLine.textContent = "答錯學號：" + ((kq.wrong_students || []).join("、") || "—");
+    card.appendChild(stuLine);
+
+    box.appendChild(card);
+  }
+}
+
+function renderWeakGroups(groups){
+  var box = $("weak-groups-grid");
+  box.innerHTML = "";
+  if(!groups.length){
+    box.innerHTML = '<p class="muted-note">暫無需要按弱點分組的學生名單。</p>';
+    return;
+  }
+  groups.forEach(function(g){
+    var card = document.createElement("div");
+    card.className = "group-card";
+
+    var head = document.createElement("div");
+    head.className = "group-head";
+    var title = document.createElement("div");
+    title.className = "group-title";
+    title.textContent = g.topic + " · " + g.topic_name;
+    var cnt = document.createElement("span");
+    cnt.className = "badge red";
+    cnt.textContent = g.student_count + " 人需跟進";
+    head.appendChild(title);
+    head.appendChild(cnt);
+
+    var chips = document.createElement("div");
+    chips.className = "student-chips";
+    (g.students || []).forEach(function(sk){
+      var ch = document.createElement("span");
+      ch.className = "student-chip";
+      ch.textContent = sk;
+      chips.appendChild(ch);
+    });
+
+    card.appendChild(head);
+    card.appendChild(chips);
+    box.appendChild(card);
+  });
+}
+
+function renderTrackingTable(students){
+  var tbody = $("tracking-tbody");
+  tbody.innerHTML = "";
+  var filter = teacherState.trackFilter;
+
+  var filtered = (students || []).filter(function(st){
+    if(filter === "attention") return st.status_flag === "not_started" || st.status_flag === "inactive_this_week";
+    if(filter === "stubborn") return (st.stubborn_wrong_questions || []).length > 0;
+    if(filter === "boss") return !!st.boss_defeated;
+    return true;
+  });
+
+  if(!filtered.length){
+    var trEmpty = document.createElement("tr");
+    var tdEmpty = document.createElement("td");
+    tdEmpty.colSpan = 7;
+    tdEmpty.className = "muted-note";
+    tdEmpty.textContent = "目前篩選條件下沒有符合的學生紀錄。";
+    trEmpty.appendChild(tdEmpty);
+    tbody.appendChild(trEmpty);
+    return;
+  }
+
+  filtered.forEach(function(st){
+    var tr = document.createElement("tr");
+
+    // 1. 學號
+    var tdKey = document.createElement("td");
+    tdKey.style.fontWeight = "900";
+    tdKey.style.whiteSpace = "nowrap";
+    tdKey.textContent = st.student_key;
+
+    // 2. 次數
+    var tdAtt = document.createElement("td");
+    tdAtt.textContent = st.attempts + " 次";
+
+    // 3. 平均 / 最高
+    var tdScore = document.createElement("td");
+    tdScore.textContent = st.attempts > 0
+      ? (st.avg_score + " 分 (" + st.avg_accuracy + "%) ／ 最高 " + st.best_score)
+      : "—";
+
+    // 4. 分數走勢
+    var tdTrend = document.createElement("td");
+    if(st.score_trend && st.score_trend.length){
+      var sp = document.createElement("span");
+      sp.className = "trend-text";
+      sp.textContent = st.score_trend.map(function(x){ return x.score + "/" + x.total; }).join(" → ");
+      tdTrend.appendChild(sp);
+    } else {
+      tdTrend.textContent = "—";
+    }
+
+    // 5. 頑固錯題
+    var tdStub = document.createElement("td");
+    var stubs = st.stubborn_wrong_questions || [];
+    if(!stubs.length){
+      tdStub.textContent = "無";
+    } else {
+      stubs.slice(0, 6).forEach(function(sq){
+        var tag = document.createElement("span");
+        tag.className = "stubborn-tag";
+        tag.textContent = sq.id + " ×" + sq.wrong_count;
+        if(QUESTION_INDEX[sq.id]) tag.title = QUESTION_INDEX[sq.id].q;
+        tdStub.appendChild(tag);
+      });
+    }
+
+    // 6. 大魔王 / 寵物
+    var tdBoss = document.createElement("td");
+    tdBoss.style.whiteSpace = "nowrap";
+    tdBoss.textContent = (st.boss_defeated ? "🏆 已打敗" : ("⚔️ " + st.week_done + "/" + st.week_target)) +
+      " · Lv." + (st.pet_stage || 1) + " (" + (st.pet_xp || 0) + "XP)";
+
+    // 7. 狀態
+    var tdStatus = document.createElement("td");
+    var sb = document.createElement("span");
+    if(st.status_flag === "boss_defeated"){
+      sb.className = "badge green"; sb.textContent = "本週已通關";
+    } else if(st.status_flag === "not_started"){
+      sb.className = "badge red"; sb.textContent = "尚未開始";
+    } else if(st.status_flag === "inactive_this_week"){
+      sb.className = "badge yellow"; sb.textContent = "本週零進度";
+    } else {
+      sb.className = "badge blue"; sb.textContent = "練習進行中";
+    }
+    tdStatus.appendChild(sb);
+
+    tr.appendChild(tdKey);
+    tr.appendChild(tdAtt);
+    tr.appendChild(tdScore);
+    tr.appendChild(tdTrend);
+    tr.appendChild(tdStub);
+    tr.appendChild(tdBoss);
+    tr.appendChild(tdStatus);
+    tbody.appendChild(tr);
+  });
+}
+
+// ============================================================
+// 安全 Markdown 渲染與 AI 實體補底方案生成
+// ============================================================
+function renderSafeMarkdownPlan(container, text){
+  container.innerHTML = "";
+  var lines = String(text || "").split(/\r?\n/);
+  var currentUl = null;
+
+  function appendFormattedInline(parent, raw){
+    var parts = raw.split(/(\*\*[^*]+\*\*)/g);
+    parts.forEach(function(seg){
+      if(seg.indexOf("**") === 0 && seg.lastIndexOf("**") === seg.length - 2 && seg.length > 4){
+        var strong = document.createElement("strong");
+        strong.textContent = seg.slice(2, -2);
+        parent.appendChild(strong);
+      } else if(seg){
+        parent.appendChild(document.createTextNode(seg));
+      }
+    });
+  }
+
+  lines.forEach(function(line){
+    var trimmed = line.trim();
+    if(!trimmed){
+      currentUl = null;
+      return;
+    }
+    if(/^#{1,4}\s+/.test(trimmed)){
+      currentUl = null;
+      var h = document.createElement("h3");
+      h.textContent = trimmed.replace(/^#{1,4}\s+/, "");
+      container.appendChild(h);
+      return;
+    }
+    if(/^[-*•]\s+/.test(trimmed)){
+      if(!currentUl){
+        currentUl = document.createElement("ul");
+        container.appendChild(currentUl);
+      }
+      var li = document.createElement("li");
+      appendFormattedInline(li, trimmed.replace(/^[-*•]\s+/, ""));
+      currentUl.appendChild(li);
+      return;
+    }
+    currentUl = null;
+    var p = document.createElement("p");
+    appendFormattedInline(p, trimmed);
+    container.appendChild(p);
+  });
+}
+
+function displayAiPlan(metaText, planText){
+  var card = $("ai-plan-card");
+  var meta = $("ai-plan-meta");
+  var body = $("ai-plan-body");
+
+  if(!planText){
+    card.classList.add("empty-print-hide");
+    meta.classList.add("hidden");
+    body.classList.add("hidden");
+    return;
+  }
+  card.classList.remove("empty-print-hide");
+  meta.textContent = metaText;
+  meta.classList.remove("hidden");
+  renderSafeMarkdownPlan(body, planText);
+  body.classList.remove("hidden");
+}
+
+function renderArchives(archives){
+  var bar = $("archive-bar");
+  var chipsBox = $("archive-chips");
+  chipsBox.innerHTML = "";
+
+  if(!archives || !archives.length){
+    bar.classList.add("hidden");
+    displayAiPlan("", "");
+    return;
+  }
+  bar.classList.remove("hidden");
+
+  archives.forEach(function(arc, idx){
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "archive-chip" + (idx === 0 ? " active" : "");
+    btn.textContent = arc.date + " · " + (arc["class"] === "ALL" ? "全級" : (arc["class"] + " 班"));
+    btn.addEventListener("click", function(){
+      chipsBox.querySelectorAll(".archive-chip").forEach(function(c){ c.classList.remove("active"); });
+      btn.classList.add("active");
+      displayAiPlan("🗂 存檔日期：" + arc.date + " ｜ 班別：" + arc["class"] + " ｜ 最弱單元：" + arc.weak_summary, arc.ai_remediation_plan);
+    });
+    chipsBox.appendChild(btn);
+  });
+
+  // 預設顯示最新一筆存檔
+  var latest = archives[0];
+  displayAiPlan("🗂 最新存檔：" + latest.date + " ｜ 班別：" + latest["class"] + " ｜ 最弱單元：" + latest.weak_summary, latest.ai_remediation_plan);
+}
+
+function setAiStatus(msg, cls){
+  var el = $("ai-status");
+  if(!msg){ el.textContent = ""; el.className = "ai-status hidden"; return; }
+  el.textContent = msg;
+  el.className = "ai-status " + (cls || "");
+}
+
+function startTeacherAiCooldown(sec){
+  if(teacherState.aiCooldownTimer) clearInterval(teacherState.aiCooldownTimer);
+  var remain = Math.max(1, Math.floor(Number(sec) || 10));
+  var b1 = $("btn-gen-ai"), b2 = $("btn-gen-ai-inline");
+  b1.disabled = true; b2.disabled = true;
+  function tick(){
+    var txt = "⏳ AI 限流冷卻（" + remain + " 秒）…";
+    b1.textContent = txt; b2.textContent = txt;
+  }
+  tick();
+  teacherState.aiCooldownTimer = setInterval(function(){
+    remain--;
+    if(remain <= 0){
+      clearInterval(teacherState.aiCooldownTimer);
+      teacherState.aiCooldownTimer = null;
+      b1.disabled = false; b2.disabled = false;
+      b1.textContent = "🤖 生成 AI 實體補底方案";
+      b2.textContent = "🤖 生成本班實體補底方案";
+    } else {
+      tick();
+    }
+  }, 1000);
+}
+
+function generateAiRemediationPlan(){
+  if(!teacherState.report) return;
+  var cls = teacherState.selectedClass || "ALL";
+  var b1 = $("btn-gen-ai"), b2 = $("btn-gen-ai-inline");
+  b1.disabled = true; b2.disabled = true;
+  b1.textContent = "🤖 AI 生成補底方案中…";
+  b2.textContent = "🤖 正在撰寫實體補底方案…";
+  setAiStatus("⏳ 正在將本班最弱 3 單元及前 5 殺手題（純文字，無姓名／無圖片）送交 OpenRouter 分析…", "");
+
+  // 只附上前 5 殺手題的純文字題幹與選項（嚴禁包含任何圖片）
+  var qTexts = {};
+  (teacherState.report.killer_questions || []).slice(0, 5).forEach(function(kq){
+    if(QUESTION_INDEX[kq.id]){
+      qTexts[kq.id] = QUESTION_INDEX[kq.id];
+    }
+  });
+
+  apiPost({
+    action: "generate_teacher_ai_report",
+    teacher_password: teacherState.password,
+    "class": cls,
+    question_texts: qTexts
+  }).then(function(res){
+    if(!res || !res.ok){
+      if(res && (res.error === "AI_RATE_LIMITED" || res.status === 429)){
+        setAiStatus("⏳ OpenRouter 免費額度暫時限流，請等 10 秒再試。", "warn");
+        startTeacherAiCooldown((res && res.retry_after_seconds) || 10);
+        return;
+      }
+      setAiStatus("⚠️ " + ((res && res.message) || "生成補底方案失敗，請稍後再試。"), "err");
+      b1.disabled = false; b2.disabled = false;
+      b1.textContent = "🤖 生成 AI 實體補底方案";
+      b2.textContent = "🤖 生成本班實體補底方案";
+      return;
+    }
+
+    var quotaInfo = (res.quota_remaining !== undefined) ? ("（今日剩餘額度：" + res.quota_remaining + " 次）") : "";
+    setAiStatus("✅ 實體補底方案已生成並自動存檔至試算表 Report_Archive！" + quotaInfo, "ok");
+    displayAiPlan("✨ 剛剛生成：" + res.date + " ｜ 班別：" + res["class"] + " ｜ 最弱單元：" + res.weak_summary, res.ai_remediation_plan);
+
+    // 同步新增到畫面上的存檔清單
+    if(teacherState.report){
+      teacherState.report.recent_archives = [{
+        date: res.date,
+        "class": res["class"],
+        weak_summary: res.weak_summary,
+        ai_remediation_plan: res.ai_remediation_plan
+      }].concat(teacherState.report.recent_archives || []).slice(0, 5);
+      renderArchives(teacherState.report.recent_archives);
+    }
+
+    b1.disabled = false; b2.disabled = false;
+    b1.textContent = "🤖 重新生成 AI 補底方案";
+    b2.textContent = "🤖 重新生成本班實體補底方案";
+    $("ai-plan-card").scrollIntoView({ behavior: "smooth", block: "start" });
+  }).catch(function(err){
+    setAiStatus("⚠️ 連線失敗：" + err.message, "err");
+    b1.disabled = false; b2.disabled = false;
+    b1.textContent = "🤖 生成 AI 實體補底方案";
+    b2.textContent = "🤖 生成本班實體補底方案";
+  });
+}
+
+// ============================================================
+// 事件綁定與初始化
+// ============================================================
+$("btn-login").addEventListener("click", handleLogin);
+$("in-pw").addEventListener("keydown", function(e){ if(e.key === "Enter") handleLogin(); });
+$("btn-logout").addEventListener("click", handleLogout);
+$("btn-refresh").addEventListener("click", function(){ loadReport($("class-select").value, false); });
+$("class-select").addEventListener("change", function(){ loadReport(this.value, false); });
+$("btn-print").addEventListener("click", function(){ window.print(); });
+$("btn-gen-ai").addEventListener("click", generateAiRemediationPlan);
+$("btn-gen-ai-inline").addEventListener("click", generateAiRemediationPlan);
+
+$("btn-toggle-killers").addEventListener("click", function(){
+  teacherState.showAllKillers = !teacherState.showAllKillers;
+  if(teacherState.report) renderKillers(teacherState.report.killer_questions || []);
+});
+
+document.querySelectorAll("#track-filters .filter-btn").forEach(function(btn){
+  btn.addEventListener("click", function(){
+    teacherState.trackFilter = btn.getAttribute("data-filter");
+    document.querySelectorAll("#track-filters .filter-btn").forEach(function(b){
+      b.classList.toggle("active", b === btn);
+    });
+    if(teacherState.report) renderTrackingTable(teacherState.report.student_tracking || []);
+  });
+});
+
+(function init(){
+  var initUrl = getInitialExecUrl();
+  if(initUrl) $("in-exec").value = initUrl;
+
+  if(restoreTeacherSession()){
+    if(initUrl && initUrl !== teacherState.execUrl){
+      teacherState.execUrl = initUrl;
+    }
+    $("in-exec").value = teacherState.execUrl;
+    loadReport(teacherState.selectedClass, true);
+  }
+})();
+</script>
+</body>
+</html>
