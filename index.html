@@ -649,10 +649,10 @@
     <div class="card" id="board-card">
       <h2>🏆 綜合實力排行榜（全難度前 10 名）</h2>
       <div class="board-rules">
-        <span>⚖️ 難度加權計分：</span>
-        <span>🌱 萌芽 每題 ×10 分</span>
-        <span>🌿 小苗／🎯 弱點特訓 每題 ×12 分</span>
-        <span>🌳 大樹 每題 ×15 分</span>
+        <span>⚖️ 按正確率換算（滿分）：</span>
+        <span>🌱 萌芽 300 分</span>
+        <span>🌿 小苗／🎯 弱點特訓 360 分</span>
+        <span>🌳 大樹 450 分</span>
       </div>
       <div id="board-box"><p class="board-empty">正在載入排行榜…</p></div>
       <p class="board-note">全難度同一榜單比併，每位同學取最高綜合積分（同分先比難度、再比用時），只顯示班別、學號同分數，不顯示姓名。</p>
@@ -1668,7 +1668,7 @@ function finish(){
   $("r-score").textContent = String(state.score);
   $("r-total").textContent = " / " + total + " 分";
   $("r-who").textContent = st["class"] + " 班 " + st.number + " 號 · " + levelDisplay + " · 正確率 " + pct + "%";
-  $("r-time").textContent = "⏱ 用時：" + formatTime(usedSeconds) + "（" + usedSeconds + " 秒） ｜ 🏆 綜合排行榜積分：" + weightedScore + " 分（×" + weight + "）";
+  $("r-time").textContent = "⏱ 用時：" + formatTime(usedSeconds) + "（" + usedSeconds + " 秒） ｜ 🏆 綜合排行榜積分：" + weightedScore + " 分（按正確率換算）";
 
   var stars = rate >= 0.8 ? 3 : (rate >= 0.6 ? 2 : 1);
   $("r-stars").textContent = "★★★".slice(0, stars) + "☆☆☆".slice(0, 3 - stars);
@@ -2252,6 +2252,7 @@ function normalizeUnifiedBoardRows(data){
         number: num,
         level: lvl,
         score: score,
+        total: rowTotal,
         weighted_score: wScore,
         multiplier: mult,
         duration: dur,
@@ -2296,7 +2297,7 @@ function renderBoard(){
     pill.textContent = pillMeta.text;
     cells[3].appendChild(pill);
 
-    cells[4].textContent = r.score + " 題";
+    cells[4].textContent = r.score + " / " + (r.total || QUIZ_QUESTION_COUNT);
     cells[5].textContent = r.weighted_score + " 分";
     cells[6].textContent = r.duration > 0 ? formatTime(r.duration) : "—";
   });
