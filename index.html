@@ -693,11 +693,11 @@
       <div class="settlement-box hidden" id="r-settlement"></div>
     </div>
 
-    <!-- Phase 5：按需 AI 弱點分析（錯 1 題或以上顯示按鈕；全對顯示讚賞語，0 Token） -->
+    <!-- Phase 5：按需 AI 弱點分析（錯大於 4 題，即 5 題或以上顯示按鈕；錯 0–4 題顯示讚賞語，0 Token） -->
     <div class="ai-praise hidden" id="r-ai-praise"></div>
     <div class="card ai-card hidden" id="r-ai-card">
       <h2>🤖 AI 科學老師弱點分析</h2>
-      <p class="ai-sub" id="r-ai-sub">今次答錯 1 題或以上，可以叫 AI 老師用 150 字內幫你搵出最易混淆的概念同溫習貼士（不傳送圖片與姓名）。</p>
+      <p class="ai-sub" id="r-ai-sub">今次答錯 5 題或以上，可以叫 AI 老師用 150 字內幫你搵出最易混淆的概念同溫習貼士（不傳送圖片與姓名）。</p>
       <button type="button" class="ai-btn" id="btn-ai-analyze">🤖 叫 AI 幫我分析弱點</button>
       <p class="ai-status hidden" id="r-ai-status" role="status"></p>
       <div class="ai-output hidden" id="r-ai-output"></div>
@@ -1731,9 +1731,9 @@ function finish(){
 }
 
 // ============================================================
-// Phase 5：按需 AI 弱點分析（答錯 >= 1 題顯示按鈕；嚴禁傳送 img）
+// Phase 5：按需 AI 弱點分析（錯大於 4 題，即 >= 5 題顯示按鈕；嚴禁傳送 img）
 // ============================================================
-var AI_MIN_WRONG_TRIGGER = 1;
+var AI_MIN_WRONG_TRIGGER = 5;
 var aiCooldownTimer = null;
 var aiCompletedForRun = false;
 var currentSubmitPromise = null;
